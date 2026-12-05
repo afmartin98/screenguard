@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScreenGuard Marketing</title>
+<link rel="icon" href="brand/icon.png">
+<style>
+/* ScreenGuard look: tokens from site/landing.css ("Dusk"), serif everywhere like the app and screenguardhq.com.
+   Chart colours: brand-derived categorical set, checked with the dataviz validator against both card surfaces. */
+@font-face { font-family:"SG Serif"; src:url(brand/serif.woff2) format("woff2"); font-weight:200 900; font-style:normal; font-display:swap; }
+@font-face { font-family:"SG Serif"; src:url(brand/serif-italic.woff2) format("woff2"); font-weight:200 900; font-style:italic; font-display:swap; }
+:root {
+  color-scheme: light;
+  --serif: ui-serif, "New York", "SG Serif", Georgia, serif;
+  --canvas:#F3EFE7; --surface:#FFFCF6; --surface-low:#FBF6EC; --inset:#EEE8DD; --rule:#E3DACB;
+  --ink:#1B1934; --pencil:#5D596B; --muted:#77738A; --accent:#342A9E; --accent-fill:#342A9E; --brass:#86621F;
+  --sky-top:#1D1A4D; --sky-mid:#2E2A78; --lamp:#F4D59A; --cream:#F6F0E5; --cream-soft:#C9C2E2; --brass-light:#E9C783; --night-ink:#1D1A4D;
+  --shadow:42,36,112;
+  --grid:#ECE5D8; --axis:#CFC5B3;
+  /* categorical, fixed order: indigo, teal, brass, sky, rose, plum (+ neutral "other") */
+  --c-indigo:#4A3FC4; --c-teal:#1E9483; --c-brass:#B7862B; --c-sky:#3E8FD6; --c-rose:#D2577A; --c-plum:#8A4FB0; --c-other:#8A8698;
+  /* sequential indigo for funnels, dark to light */
+  --f1:#2A2280; --f2:#4A3FC4; --f3:#7D75DE; --f4:#ADA7EE;
+  --good:#2C7A4B; --bad:#B3392F; --good-bg:#E6F1E8; --bad-bg:#F8E4E1;
+  --ev-fill:#E9C783; --ev-ink:#1D1A4D;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas:#0F1226; --surface:#181C36; --surface-low:#151831; --inset:#242845; --rule:#2B3051;
+    --ink:#EEE9DF; --pencil:#A9A8C0; --muted:#8A89A3; --accent:#ADA7FA; --accent-fill:#5048C8; --brass:#DDB66B;
+    --sky-top:#15143D; --sky-mid:#252170; --shadow:0,0,0;
+    --grid:#262B4A; --axis:#3A4066;
+    --c-indigo:#7F77F0; --c-teal:#2AA894; --c-brass:#BF9240; --c-sky:#4D9AE0; --c-rose:#E0637F; --c-plum:#A574D4; --c-other:#7D7A92;
+    --f1:#C9C4FB; --f2:#9D96F5; --f3:#7067E0; --f4:#5048C8;
+    --good:#7BCF9A; --bad:#F2918A; --good-bg:#16302A; --bad-bg:#3A1E2A;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas:#0F1226; --surface:#181C36; --surface-low:#151831; --inset:#242845; --rule:#2B3051;
+  --ink:#EEE9DF; --pencil:#A9A8C0; --muted:#8A89A3; --accent:#ADA7FA; --accent-fill:#5048C8; --brass:#DDB66B;
+  --sky-top:#15143D; --sky-mid:#252170; --shadow:0,0,0;
+  --grid:#262B4A; --axis:#3A4066;
+  --c-indigo:#7F77F0; --c-teal:#2AA894; --c-brass:#BF9240; --c-sky:#4D9AE0; --c-rose:#E0637F; --c-plum:#A574D4; --c-other:#7D7A92;
+  --f1:#C9C4FB; --f2:#9D96F5; --f3:#7067E0; --f4:#5048C8;
+  --good:#7BCF9A; --bad:#F2918A; --good-bg:#16302A; --bad-bg:#3A1E2A;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.5 var(--serif); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+code { font: 0.92em ui-monospace, "SF Mono", Menlo, monospace; background: var(--inset); padding: 0 4px; border-radius: 4px; }
+
+/* ── Shell ── */
+.shell { display: grid; grid-template-columns: var(--side-w, 264px) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .22s cubic-bezier(.2,.7,.2,1); }
+.shell.rail { --side-w: 76px; }
+
+/* ── Sidebar: the dusk sky of the site, in both themes ── */
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 18px;
+  padding: 18px 14px 16px; color: var(--cream); background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 140%);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.06); scrollbar-width: thin; scrollbar-color: rgba(246,240,229,.2) transparent; }
+.side :focus-visible { outline-color: var(--brass-light); }
+.side-head { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; min-width: 0; }
+.brand img { width: 38px; height: 38px; border-radius: 22%; box-shadow: 0 2px 8px rgba(0,0,0,.3); flex: none; }
+.brand-text { display: grid; line-height: 1.1; white-space: nowrap; }
+.brand-text b { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.brand-text span { font-size: 10.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--brass-light); margin-top: 3px; }
+.side-label { font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--cream-soft); opacity: .8; margin: 0 10px 6px; white-space: nowrap; }
+.nav { display: grid; gap: 2px; }
+.nav a, .nav .off { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--cream); text-decoration: none; font-size: 15px; white-space: nowrap; position: relative; }
+.nav svg { width: 20px; height: 20px; flex: none; }
+.nav a:hover { background: rgba(246,240,229,.08); }
+.nav a[aria-current="page"] { background: rgba(246,240,229,.13); font-weight: 600; }
+.nav a[aria-current="page"]::before { content: ""; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--brass-light); }
+.nav .off { color: rgba(246,240,229,.42); cursor: default; min-height: 34px; font-size: 14px; }
+.off-label { margin-top: 14px; }
+.shell.rail .off-label { display: block; height: 1px; margin: 10px 8px; background: rgba(246,240,229,.12); font-size: 0; }
+.nav .off small, .nav a small { margin-left: auto; font-size: 11px; letter-spacing: .02em; color: rgba(246,240,229,.42); }
+.nav a small.demo { color: var(--night-ink); background: var(--brass-light); padding: 1px 7px; border-radius: 99px; font-weight: 600; }
+
+/* status in the sidebar */
+.srcs { display: grid; gap: 4px; }
+.src { border-radius: 10px; background: rgba(246,240,229,.05); }
+.src > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 9px; padding: 7px 10px; font-size: 13.5px; line-height: 1.3; border-radius: 10px; }
+.src > summary::-webkit-details-marker { display: none; }
+.src > summary:hover { background: rgba(246,240,229,.07); }
+.src > summary .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src > summary .st { font-size: 11.5px; color: var(--cream-soft); white-space: nowrap; }
+.src .ic { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 11px/1 system-ui, sans-serif; flex: none; }
+.src.ok .ic { background: #8FD3A8; color: #10301E; }
+.src.tip .ic { background: var(--cream-soft); color: var(--night-ink); }
+.src.waiting .ic { background: var(--cream-soft); color: var(--night-ink); }
+.src.partial .ic { background: var(--brass-light); color: var(--night-ink); }
+.src.blocked .ic, .src.error .ic { background: #F5A3A3; color: #4A0E12; }
+.src .body { padding: 0 10px 10px 37px; font-size: 13px; line-height: 1.45; color: rgba(246,240,229,.86); }
+.src .body p { margin: 0 0 6px; }
+.src .body b { color: var(--brass-light); font-weight: 600; }
+.src .body code { background: rgba(246,240,229,.12); }
+
+/* Gardi in his sentry arch */
+.sentry { margin: auto 0 0; padding-top: 6px; display: flex; align-items: flex-end; gap: 12px; }
+.arch { width: 64px; height: 84px; flex: none; border-radius: 999px 999px 12px 12px; background: radial-gradient(circle at 50% 35%, rgba(246,240,229,.16) 0%, rgba(246,240,229,.06) 70%, rgba(246,240,229,.03) 100%);
+  border: 1px solid rgba(246,240,229,.12); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.arch img { width: 56px; height: auto; display: block; margin-bottom: -2px; }
+.sentry figcaption { font: 400 12.5px/1.35 var(--serif); color: var(--cream-soft); padding-bottom: 6px; }
+.side-foot { display: grid; gap: 6px; border-top: 1px solid rgba(246,240,229,.1); padding-top: 14px; }
+.btn-refresh { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 0;
+  background: var(--cream); color: var(--night-ink); font: 600 14px/1 var(--serif); cursor: pointer; box-shadow: 0 6px 18px rgba(10,8,40,.3); white-space: nowrap; }
+.btn-refresh svg { width: 16px; height: 16px; flex: none; }
+.btn-refresh:hover { box-shadow: 0 8px 22px rgba(10,8,40,.4), 0 0 0 5px rgba(244,213,154,.14); }
+.btn-refresh:disabled { opacity: .7; cursor: progress; }
+.btn-refresh:disabled svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.side-foot .when { font-size: 12px; color: var(--cream-soft); line-height: 1.35; }
+.side-foot .prog { font-size: 12px; color: var(--brass-light); }
+.side-foot .prog:empty { display: none; }
+
+/* rail: icons only */
+.shell.rail .side { padding-inline: 12px; align-items: stretch; }
+.shell.rail .brand-text, .shell.rail .side-label, .shell.rail .nav small, .shell.rail .nav .lbl, .shell.rail .srcs, .shell.rail .sentry figcaption,
+.shell.rail .side-foot .when, .shell.rail .side-foot .prog, .shell.rail .btn-refresh .lbl { display: none; }
+.shell.rail .brand { margin-inline: auto; }
+.shell.rail .nav a, .shell.rail .nav .off { justify-content: center; padding: 0; }
+.shell.rail .nav a[aria-current="page"]::before { left: -12px; }
+.shell.rail .sentry { justify-content: center; }
+.shell.rail .arch { width: 46px; height: 60px; }
+.shell.rail .arch img { width: 40px; }
+.shell.rail .btn-refresh { padding: 0; width: 44px; margin-inline: auto; }
+.railstat { display: none; }
+.shell.rail .railstat { display: grid; place-items: center; }
+.railstat button { width: 44px; height: 40px; border-radius: 10px; border: 0; background: rgba(246,240,229,.07); color: var(--cream); cursor: pointer; position: relative; }
+.railstat .ic { margin: 0 auto; }
+.railstat .count { position: absolute; top: 3px; right: 3px; font: 700 10px/1 system-ui, sans-serif; background: #F5A3A3; color: #4A0E12; border-radius: 99px; padding: 2px 4px; }
+
+/* ── Main ── */
+main { min-width: 0; padding: 0 clamp(16px, 3vw, 36px) 60px; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 0 12px; margin-bottom: 4px;
+  background: color-mix(in srgb, var(--canvas) 86%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(16px); backdrop-filter: saturate(1.4) blur(16px); box-shadow: 0 1px 0 var(--rule); }
+.iconbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; }
+.iconbtn:hover { border-color: var(--axis); }
+.iconbtn svg { width: 20px; height: 20px; }
+.titles { min-width: 0; margin-right: auto; }
+.kicker { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+h1 { font-size: 26px; line-height: 1.15; margin: 2px 0 0; font-weight: 600; letter-spacing: -.012em; }
+.statchip { display: none; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: 13px/1 var(--serif); cursor: pointer; }
+.statchip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.statchip.bad .dot { background: var(--bad); } .statchip.wait .dot { background: var(--brass); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--inset); gap: 2px; }
+.seg button { border: 0; border-radius: 999px; padding: 6px 13px; background: transparent; color: var(--pencil); font: 13.5px/1.2 var(--serif); cursor: pointer; white-space: nowrap; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--accent-fill); color: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(var(--shadow), .18); }
+.periodnote { font-size: 13px; color: var(--pencil); margin: 8px 0 0; }
+.delaynote { font-size: 13px; color: var(--pencil); margin: 4px 0 0; }
+.demo-banner { display: flex; gap: 10px; align-items: baseline; margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--brass-light); color: var(--night-ink); font-size: 14px; }
+.demo-banner b { white-space: nowrap; letter-spacing: .12em; text-transform: uppercase; font-size: 11.5px; }
+.loaderr { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--bad-bg); color: var(--ink); font-size: 14px; }
+.loaderr:empty { display: none; }
+
+/* ── Content ── */
+h2 { font-size: 17px; margin: 0 0 3px; font-weight: 600; letter-spacing: -.005em; }
+.sub { color: var(--pencil); font-size: 13.5px; line-height: 1.45; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 18px 18px 16px; min-width: 0; box-shadow: 0 2px 12px rgba(var(--shadow), .06); }
+.grid { display: grid; gap: 16px; }
+.kpis { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); margin: 16px 0 8px; }
+.two { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+@media (max-width: 620px) { .two { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tile { padding: 13px 13px 12px; } .tile .value { font-size: 23px; } .tile .value.na { font-size: 18px; } }
+.tile { padding: 16px 18px 14px; display: flex; flex-direction: column; }
+.tile .label { font-size: 13px; color: var(--pencil); }
+.tile .value { font-size: 30px; font-weight: 600; margin: 4px 0 2px; letter-spacing: -.015em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.tile .value.na { color: var(--muted); font-size: 21px; font-weight: 500; }
+.tile .delta { font-size: 12.5px; color: var(--pencil); }
+.tile .delta .up { color: var(--good); font-weight: 600; } .tile .delta .down { color: var(--bad); font-weight: 600; }
+.tile .cap { font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 8px; line-height: 1.4; }
+.section-title { display: flex; align-items: center; gap: 12px; margin: 34px 0 12px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .16em; color: var(--brass); font-weight: 600; }
+.section-title::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.chart { position: relative; margin-top: 10px; }
+.chart svg { display: block; width: 100%; overflow: visible; font-family: var(--serif); }
+.chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--pencil); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legend .ev, .tip .ev { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--ev-fill); color: var(--ev-ink); font: 600 10px/1 var(--serif); margin-right: 5px; vertical-align: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 9px 11px; font-size: 12.5px; box-shadow: 0 8px 24px rgba(var(--shadow), .16); min-width: 160px; z-index: 5; display: none; }
+.tip .row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.tip .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.tip strong { font-variant-numeric: tabular-nums; }
+.empty { border: 1px dashed var(--axis); border-radius: 12px; padding: 22px 16px; text-align: center; color: var(--pencil); font-size: 13.5px; background: var(--surface-low); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--pencil); font-size: 12px; letter-spacing: .01em; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.scroll { overflow-x: auto; }
+table.compact th, table.compact td { padding: 7px 6px; }
+table.compact th.n { white-space: normal; line-height: 1.25; }
+table.compact td { font-size: 13px; }
+.namecell { min-width: 140px; }
+.namecell .meta-line { margin-top: 3px; font-size: 11.5px; color: var(--pencil); white-space: nowrap; }
+details { margin-top: 8px; }
+.card summary { cursor: pointer; color: var(--accent); font-size: 13px; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.card summary::-webkit-details-marker { display: none; }
+.card summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--brass); border-bottom: 1.5px solid var(--brass); transform: rotate(-45deg); transition: transform .15s; }
+.card details[open] > summary::before { transform: rotate(45deg); }
+.funnel .step { margin: 10px 0 3px; }
+.funnel .bar { height: 22px; border-radius: 0 5px 5px 0; min-width: 3px; }
+.funnel .conv { font-size: 12.5px; color: var(--pencil); margin: 3px 0 0 2px; }
+.hbar { display: grid; grid-template-columns: minmax(110px, 170px) 1fr 48px; gap: 10px; align-items: center; margin: 7px 0; font-size: 13.5px; }
+.hbar .track { height: 14px; } .hbar .fill { height: 14px; border-radius: 0 4px 4px 0; background: var(--c-indigo); min-width: 3px; }
+.loading .card, .loading .kpis { opacity: .55; transition: opacity .2s; }
+.pill { white-space: nowrap; display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--rule); color: var(--pencil); background: var(--surface-low); }
+.review { border-top: 1px solid var(--grid); padding: 8px 0; }
+.stars { letter-spacing: 1px; color: var(--brass); }
+.tabpanel[hidden] { display: none; }
+.tilelink { display: flex; color: inherit; text-decoration: none; border-radius: 16px; }
+.tilelink > .tile { flex: 1; min-width: 0; }
+.tilelink:hover > .tile { border-color: var(--axis); }
+.tilelink .go { color: var(--accent); }
+td a, .card h2 a { color: var(--accent); text-decoration: none; }
+td a:hover { text-decoration: underline; }
+tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
+th.grp { text-align: center; border-bottom: 1px solid var(--axis); color: var(--ink); }
+th.sep, td.sep { border-left: 1px solid var(--grid); }
+.note { font-size: 12.5px; color: var(--pencil); margin: 8px 0 0; }
+/* Creatives tab */
+.round-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.round-head h2 { margin: 0; }
+.round-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0 0; font-size: 13.5px; }
+.round-facts dt { color: var(--muted); } .round-facts dd { margin: 0; }
+.asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 14px; }
+.asset { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--rule); border-radius: 14px; padding: 10px; background: var(--surface-low); min-width: 0; }
+.asset-media { aspect-ratio: 9 / 16; max-height: 380px; width: 100%; border-radius: 10px; overflow: hidden; background: var(--sky-top); display: grid; place-items: center; }
+.asset-media video, .asset-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.asset-media.missing { background: var(--inset); color: var(--pencil); font-size: 13px; text-align: center; padding: 12px; border: 1px dashed var(--axis); }
+.asset h3 { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.asset .hook { font-style: italic; font-size: 13.5px; }
+.asset .small { font-size: 12.5px; color: var(--pencil); }
+.asset .nums { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 12.5px; font-variant-numeric: tabular-nums; border-top: 1px solid var(--rule); padding-top: 6px; }
+.asset .nums span:nth-child(odd) { color: var(--muted); }
+.pill.st-planned { border-style: dashed; }
+.pill.st-ready { color: var(--accent); border-color: var(--accent); }
+.pill.st-live, .pill.st-doing { color: var(--night-ink); background: var(--brass-light); border-color: var(--brass-light); }
+.pill.st-winner, .pill.st-tested { color: var(--good); background: var(--good-bg); border-color: var(--good); }
+.pill.st-loser, .pill.st-dropped, .pill.st-parked { color: var(--muted); text-decoration: line-through; }
+.idea-form { display: grid; gap: 10px; }
+.idea-form textarea, .idea-form input, .idea-form select, .idea select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.idea-form textarea { min-height: 76px; resize: vertical; }
+.idea-form .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.idea-form .row > * { flex: 1 1 160px; }
+.idea-form button, .idea-form .row button { flex: 0 0 auto; min-height: 38px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--accent-fill); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.idea-form button:disabled { opacity: .6; cursor: progress; }
+.idea-list { display: grid; gap: 8px; margin-top: 14px; }
+.idea { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface-low); }
+.idea p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.idea .small { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.idea select { font-size: 13px; padding: 4px 8px; }
+.formmsg { font-size: 13px; color: var(--pencil); } .formmsg.err { color: var(--bad); }
+.commit-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--brass-light); color: var(--night-ink); font-size: 14px; }
+.commit-note code { background: rgba(255,255,255,.5); padding: 0 4px; border-radius: 4px; }
+
+.subchart-h { display: flex; align-items: center; gap: 8px; margin: 16px 0 -4px; font-size: 13.5px; font-weight: 600; }
+.subchart-h i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.subchart-h span { font-weight: 400; color: var(--pencil); font-size: 12.5px; }
+#foot { margin-top: 28px; }
+
+/* ── Narrow windows: the sidebar becomes an overlay ── */
+.scrim { display: none; }
+@media (max-width: 900px) {
+  .shell, .shell.rail { grid-template-columns: minmax(0, 1fr); --side-w: 0px; }
+  .side { position: fixed; left: 0; top: 0; z-index: 40; width: min(288px, 86vw); transform: translateX(-102%); transition: transform .24s cubic-bezier(.2,.7,.2,1); visibility: hidden; }
+  .shell.open .side { transform: none; visibility: visible; box-shadow: 0 0 40px rgba(0,0,0,.35); }
+  .shell.rail .side { padding-inline: 14px; }
+  .shell.rail .brand-text, .shell.rail .side-label, .shell.rail .nav small, .shell.rail .nav .lbl, .shell.rail .srcs, .shell.rail .sentry figcaption,
+  .shell.rail .side-foot .when, .shell.rail .side-foot .prog { display: revert; }
+  .shell.rail .srcs { display: grid; } .shell.rail .nav a, .shell.rail .nav .off { display: flex; justify-content: flex-start; padding: 0 10px; }
+  .shell.rail .btn-refresh .lbl { display: inline; } .shell.rail .btn-refresh { width: auto; padding: 0 16px; margin: 0; }
+  .shell.rail .railstat { display: none; } .shell.rail .brand { margin: 0; } .shell.rail .sentry { justify-content: flex-start; }
+  .shell.rail .arch { width: 64px; height: 84px; } .shell.rail .arch img { width: 56px; }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(15,18,38,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .shell.open .scrim { opacity: 1; pointer-events: auto; }
+  .statchip { display: inline-flex; }
+  .period-wrap { flex-basis: 100%; overflow-x: auto; }
+  h1 { font-size: 22px; }
+}
+/* hosted (web) mode: sign-in card, sign-out, phone widths */
+.login { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: var(--canvas); overflow-y: auto; }
+.login[hidden], .signout[hidden] { display: none; }
+.login-card { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 26px 24px 22px; box-shadow: 0 2px 12px rgba(var(--shadow), .06); }
+.login-card .kicker { margin-bottom: 4px; }
+.login-card h2 { font-size: 22px; margin: 0 0 14px; }
+.login-card .linkish { background: none; border: 0; padding: 10px 0 0; color: var(--muted, inherit); font-size: 13px; text-decoration: underline; cursor: pointer; width: auto; }
+.login-card form { display: grid; gap: 10px; }
+.login-card label { display: grid; gap: 4px; font-size: 13px; color: var(--pencil); }
+.login-card input { font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.login-card input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.login-card button[type=submit] { min-height: 42px; border-radius: 999px; border: 0; background: var(--accent-fill); color: #fff; font: inherit; font-weight: 600; cursor: pointer; margin-top: 4px; }
+.login-card button:disabled { opacity: .6; cursor: progress; }
+.login-card .msg { min-height: 1.3em; font-size: 13.5px; color: var(--bad); }
+.login-card .msg.calm { color: var(--pencil); }
+.signout { min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: 13px/1 var(--serif); cursor: pointer; }
+.signout:hover { border-color: var(--axis); }
+@media (max-width: 430px) {
+  main { padding-inline: 14px; } .topbar { gap: 8px 10px; } h1 { font-size: 20px; } .card { padding: 14px 13px 13px; }
+  .asset-grid { grid-template-columns: minmax(0, 1fr); } .idea { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 901px) { .shell.rail .statchip { display: inline-flex; } }
+@media (prefers-reduced-motion: reduce) { .shell, .side, .scrim { transition: none; } .btn-refresh:disabled svg { animation: none; } }
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden></div>
+<div class="shell" id="shell">
+  <aside class="side" id="side" aria-label="Dashboard navigation">
+    <div class="side-head">
+      <a class="brand" href="#overview" title="ScreenGuard Marketing"><img src="brand/icon.png" alt="" width="38" height="38"><span class="brand-text"><b>ScreenGuard</b><span>Marketing</span></span></a>
+    </div>
+    <div>
+      <div class="side-label">Channels</div>
+      <nav class="nav" id="tabs" aria-label="Channels"></nav>
+      <div class="side-label off-label">Not connected yet</div>
+      <div class="nav" id="tabs-off"></div>
+    </div>
+    <div>
+      <div class="side-label">Data sources</div>
+      <div class="srcs" id="status" aria-live="polite"></div>
+      <div class="railstat" id="railstat"></div>
+    </div>
+    <figure class="sentry" id="sentry"><div class="arch"><img id="gardi" src="brand/gardi-calm.webp" alt="Gardi, the ScreenGuard guard" width="56" height="78"></div><figcaption id="gardi-say">On duty.</figcaption></figure>
+    <div class="side-foot">
+      <button class="btn-refresh" id="refresh" title="Pull fresh data from App Store Connect, AppsFlyer and Meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="lbl">Refresh</span></button>
+      <div class="when" id="refreshed">Loading…</div>
+      <div class="prog" id="progress" aria-live="polite"></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="app">
+    <header class="topbar">
+      <button class="iconbtn" id="sidetoggle" aria-controls="side" aria-expanded="true" title="Show or hide the sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="M5.5 8h1M5.5 11h1"/></svg></button>
+      <div class="titles"><div class="kicker">ScreenGuard · Marketing</div><h1 id="title">Overview</h1></div>
+      <button class="statchip" id="statchip" type="button"></button>
+      <button class="signout" id="signout" type="button" hidden>Sign out</button>
+      <div class="period-wrap"><div class="seg" role="group" aria-label="Period" id="period"></div></div>
+    </header>
+    <div class="periodnote" id="periodnote"></div>
+    <div class="loaderr" id="loaderr" role="alert"></div>
+    <div id="demo"></div>
+  <div class="tabpanel" id="tab-overview" role="tabpanel"></div>
+  <div class="tabpanel" id="tab-appstore" role="tabpanel" hidden>
+  <div class="delaynote" id="delay"></div>
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="section-title">Downloads and money</div>
+  <div class="grid two">
+    <div class="card"><h2>Downloads per day</h2><div class="sub">First-time downloads and redownloads (same Apple ID installing again), from the Sales report.</div><div id="c-downloads"></div></div>
+    <div class="card"><h2>Proceeds per day, by product (CHF, approx.)</h2><div class="sub">What Apple pays you after commission and taxes. Fixed exchange rates from rates.json.</div><div id="c-proceeds"></div></div>
+  </div>
+
+  <div class="section-title">App Store page</div>
+  <div class="grid two">
+    <div class="card"><h2>Store funnel</h2><div class="sub">How many people saw the app, opened its page, and downloaded it (Analytics report).</div><div id="c-funnel"></div></div>
+    <div class="card"><h2>Where first-time downloads come from</h2><div class="sub">Apple's source types. “Web referrer” = a link on a website (e.g. Reddit, YouTube description).</div><div id="c-sources"></div></div>
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card"><h2>Campaign links and referrers</h2><div class="sub">Downloads through links with a campaign token (<code>?ct=…</code>) and the websites/apps that sent them.</div><div id="c-campaigns"></div></div>
+    <div class="card"><h2>Countries</h2><div class="sub">From the Sales report. Proceeds in CHF, approx.</div><div id="c-countries"></div></div>
+  </div>
+
+  <div class="section-title">Subscriptions and offer codes</div>
+  <div class="grid two">
+    <div class="card"><h2>Trials and subscriptions per day</h2><div class="sub">Free trials started, trials that became paid, and subscriptions that ended.</div><div id="c-subs"></div></div>
+    <div class="card"><h2>Offer codes</h2><div class="sub">Each code: how often it was redeemed, how many turned into paying subscribers, and the money it brought.</div><div id="c-offers"></div></div>
+  </div>
+
+
+  <div class="section-title">Marketing actions</div>
+  <div class="card"><h2>Before vs after each action</h2><div class="sub">7 days before the event vs the event day and the 6 days after. Small numbers swing a lot by chance: read this as a hint, not proof. Add events in <code>dashboard/events.json</code>.</div><div id="c-impact"></div></div>
+
+  <div class="section-title">Ratings, reviews and versions</div>
+  <div class="grid two">
+    <div class="card"><h2>Ratings and reviews</h2><div id="c-reviews"></div></div>
+    <div class="card"><h2>App Store versions</h2><div id="c-versions"></div></div>
+  </div>
+  <p class="small muted" id="foot"></p>
+  </div>
+  <div class="tabpanel" id="tab-appsflyer" role="tabpanel" hidden>
+  <div class="card"><h2>Channels compared</h2><div class="sub">AppsFlyer counts each install once and assigns it to exactly one source, which is why installs, first locks and trials come from here and not from the ad networks, whose own counts overlap.</div><div id="c-af-channels"></div></div>
+  <div class="section-title">Ads &amp; attribution (AppsFlyer)</div>
+  <div class="grid two">
+    <div class="card"><h2>Installs: organic vs from ads</h2><div class="sub">Per install day. “Organic” = AppsFlyer could not tie the install to an ad or link. Needs app version 1.6.1 with the AppsFlyer SDK.</div><div id="c-af-installs"></div></div>
+    <div class="card"><h2>Funnel: install → first lock</h2><div class="sub">Counted from the app's own events, by install day, each event once per device.</div><div id="c-af-funnel"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>By media source and campaign</h2><div class="sub">Cost per first lock = cost ÷ <code>sg_first_block_created</code>, the event the campaigns optimise for. Cost only fills when the ad network's cost data is connected in AppsFlyer. Money in AppsFlyer's report currency (CHF for this account).</div><div id="c-af-sources"></div></div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card"><h2>Came back later (event-based)</h2><div class="sub">Share of installs that fired the “active on day N” events. These events only fire when the app is opened, so people who never come back are invisible: read these as a lower bound, not as true retention.</div><div id="c-af-retention"></div></div>
+    <div class="card"><h2>SKAdNetwork (Apple's privacy-safe installs)</h2><div class="sub">Installs Apple reports without a device id, mostly for people who declined tracking.</div><div id="c-af-skan"></div></div>
+  </div>
+  </div>
+  </main>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v; else if (k === "style") el.style.cssText = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return el;
+}
+function s(tag, attrs) { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v); return el; }
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+const fmtInt = (v) => v == null ? "–" : Math.round(v).toLocaleString("en-US");
+const fmtChf = (v) => v == null ? "–" : "CHF " + (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtDay = (d) => { const [y, m, dd] = d.split("-"); return `${+dd} ${MONTHS[+m - 1]}`; };
+const fmtDayY = (d) => d ? fmtDay(d) + " " + d.slice(0, 4) : "–";
+let regionNames; try { regionNames = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) {}
+const country = (c) => { try { return c && c.length === 2 ? `${regionNames.of(c.toUpperCase())} (${c.toUpperCase()})` : c; } catch (e) { return c; } };
+
+let DATA = null;
+let PERIOD = store.get("sg-period") || "30";
+const PERIOD_LABEL = { "7": "7 days", "30": "30 days", "90": "90 days", "all": "All time" };
+
+// MARK: status
+const SECTION_GROUPS = [
+  ["Sales and Trends", ["sales", "subscription", "sub_event", "subscriber", "redemption"], "downloads, proceeds, subscriptions, offer-code redemptions"],
+  ["Analytics", ["analytics"], "impressions, page views, sources, campaign links, sessions"],
+  ["AppsFlyer", ["appsflyer", "appsflyer_skan"], "ads, installs by source, in-app events"],
+  ["Meta ads", ["meta_ads"], "campaigns, spend, ad performance"],
+  ["Offer codes", ["offers"], "which codes exist in App Store Connect"],
+  ["Ratings and reviews", ["reviews"], ""],
+  ["App versions", ["app"], ""],
+];
+const ICON = { ok: "✓", tip: "i", partial: "◐", waiting: "…", blocked: "!", error: "!" };
+const RANK = { blocked: 4, error: 3, partial: 2, waiting: 1, ok: 0, tip: 0 };
+const STATE_WORD = { ok: "up to date", tip: "tip", partial: "partly", waiting: "waiting", blocked: "blocked", error: "error" };
+/** Groups of DATA.sections with their worst state, for the sidebar, the status chip and Gardi's mood. */
+function statusGroups() {
+  const secs = DATA.sections || {}; const out = [];
+  for (const [name, keys, what] of SECTION_GROUPS) {
+    const list = keys.map((k) => secs[k]).filter(Boolean);
+    if (!list.length) continue;
+    const worst = list.reduce((a, b) => (RANK[b.state] > RANK[a.state] ? b : a));
+    const msgs = [...new Set(list.filter((x) => x.state === worst.state).map((x) => x.message))];
+    out.push({ name, what, state: worst.state, action: worst.action, msgs });
+  }
+  return out;
+}
+const salesOk = () => DATA.vendor_number_set && DATA.sales_through;
+const analyticsOk = () => !!DATA.analytics_through;
+function missingText(kind) {
+  const secs = DATA.sections || {};
+  if ((secs[kind] || {}).state === "tip") return "Not set up on this Mac";
+  if (kind === "sales") return DATA.vendor_number_set ? (secs.sales && secs.sales.state !== "ok" ? secs.sales.message : "No sales data reported for this period yet.") : "Needs the vendor number (see Data sources in the sidebar).";
+  if (kind === "analytics") { const a = secs.analytics; if (!a) return "Press Refresh."; if (a.state === "blocked") return "Needs an API key with the Admin role (see Data sources in the sidebar)."; if (a.state === "waiting") return "Apple is preparing the data, usually 1 to 2 days."; return "No analytics data for this period yet."; }
+  return "No data yet.";
+}
+
+// MARK: KPI tiles
+function delta(cur, prev, money) {
+  if (prev == null || cur == null) return null;
+  const d = cur - prev;
+  const word = `vs previous ${PERIOD_LABEL[PERIOD]} (${money ? fmtChf(prev) : fmtInt(prev)})`;
+  if (Math.abs(d) < 0.005) return h("span", {}, "same as previous " + PERIOD_LABEL[PERIOD]);
+  const up = d > 0;
+  return h("span", {}, h("span", { class: up ? "up" : "down" }, (up ? "▲ +" : "▼ −") + (money ? fmtChf(Math.abs(d)) : fmtInt(Math.abs(d)))), " ", word);
+}
+function rateText(r) {
+  if (!r || !r.den) return null;
+  return r.pct != null ? `${r.pct}%` : `${fmtInt(r.num)} of ${fmtInt(r.den)}`;
+}
+function tile(label, value, opts) {
+  const na = value == null;
+  return h("div", { class: "card tile", title: opts.cap },
+    h("div", { class: "label" }, label),
+    h("div", { class: "value" + (na ? " na" : "") }, na ? (opts.naText || "–") : value),
+    opts.delta ? h("div", { class: "delta" }, opts.delta) : opts.sub ? h("div", { class: "delta" }, opts.sub) : null,
+    h("div", { class: "cap" }, na && opts.why ? opts.why : opts.cap));
+}
+function renderKpis() {
+  const P = DATA.summaries[PERIOD]; const box = $("#kpis"); box.replaceChildren();
+  if (!P) return;
+  const c = P.cur, p = P.prev; const sOk = salesOk(), aOk = analyticsOk();
+  const subsKnown = sOk && DATA.daily.some((r) => r.paid_subs != null);
+  const ratings = (DATA.reviews || {}).ratings || {};
+  box.append(
+    tile("First-time downloads", sOk ? fmtInt(c.first) : null, { delta: sOk && delta(c.first, p && p.first), why: missingText("sales"),
+      cap: "People who got the app for the first time. Redownloads and updates not counted." }),
+    tile("Proceeds (approx.)", sOk ? fmtChf(c.proceeds) : null, { delta: sOk && delta(c.proceeds, p && p.proceeds, true), why: missingText("sales"),
+      cap: "Your share after Apple's commission and taxes, in CHF at fixed rates." }),
+    tile("Active paid subscribers", subsKnown && c.paid_subs != null ? fmtInt(c.paid_subs) : null, { sub: c.paid_subs_date ? "on " + fmtDayY(c.paid_subs_date) : null,
+      why: sOk ? "No subscription snapshot in this period yet." : missingText("sales"), cap: "Paying monthly + yearly subscribers on the latest reported day. Lifetime buyers are not counted here." }),
+    tile("Trials started", sOk ? fmtInt(c.trial_start) : null, { delta: sOk && delta(c.trial_start, p && p.trial_start), why: missingText("sales"),
+      cap: "Free 1-week trials that started in this period." }),
+    tile("Trial → paid", sOk && c.trial_to_paid.den ? rateText(c.trial_to_paid) : null, { naText: sOk ? "no trials yet" : "–",
+      sub: sOk && c.trial_to_paid.den ? `${fmtInt(c.trial_to_paid.num)} paid of ${fmtInt(c.trial_to_paid.den)} trials` : null, why: sOk ? "Shown once trials exist." : missingText("sales"),
+      cap: "Trials that turned into a paid subscription, out of trials started in this period. Percent only from 10 trials." }),
+    tile("Impressions", aOk ? fmtInt(c.impressions) : null, { delta: aOk && delta(c.impressions, p && p.impressions), why: missingText("analytics"),
+      cap: "How often the app was shown in the App Store (search results, Today tab, etc.)." }),
+    tile("Page view → download", aOk && c.pv_to_dl.den ? rateText(c.pv_to_dl) : null, { naText: aOk ? "no page views" : "–",
+      sub: aOk && c.pv_to_dl.den ? `${fmtInt(c.pv_to_dl.num)} downloads from ${fmtInt(c.pv_to_dl.den)} page views` : null, why: missingText("analytics"),
+      cap: "First-time downloads per product page view. Percent only from 20 page views." }),
+    tile("Average rating", ratings.count ? ratings.average.toFixed(1) + " ★" : null, { naText: (DATA.reviews || {}).ratings ? "no ratings yet" : "–",
+      sub: ratings.count ? `${fmtInt(ratings.count)} ratings` : null, why: "Nobody has rated the app yet in the storefronts checked.",
+      cap: "Star ratings from the public App Store, all checked storefronts together." }),
+  );
+}
+
+// MARK: column chart
+function niceMax(v) { if (v <= 0) return 1; if (v <= 4) return Math.ceil(v); const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function roundedTop(x, y, w, hgt, r) { r = Math.min(r, hgt, w / 2); return `M${x},${y + hgt}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt}Z`; }
+function eventsByDay(rows) {
+  const days = new Set(rows.map((r) => r.d)); const m = new Map(); let n = 0;
+  for (const e of (DATA.events || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1))) {
+    if (!days.has(e.date)) continue;
+    if (!m.has(e.date)) m.set(e.date, { n: ++n, list: [] });
+    m.get(e.date).list.push(e);
+  }
+  return m;
+}
+function columnChart(host, rows, series, opts) {
+  host.replaceChildren();
+  const known = rows.filter((r) => series.some((sr) => r[sr.key] != null));
+  if (!known.length) { host.append(h("div", { class: "empty" }, opts.empty)); return; }
+  const total = known.reduce((a, r) => a + series.reduce((b, sr) => b + (r[sr.key] || 0), 0), 0);
+  const wrap = h("div", { class: "chart" }); host.append(wrap);
+  const evDays = new Set(eventsByDay(rows).keys());
+  const W = Math.max(280, host.clientWidth || 500), L = 40, R = 8, B = 26;
+  const band0 = (W - L - R) / rows.length;
+  const crowded = rows.some((r, i) => evDays.has(r.d) && rows.slice(i + 1, i + 1 + Math.floor(18.99 / band0)).some((q) => evDays.has(q.d)));
+  const T = crowded ? 41 : 22, H = (opts.height || 210) + T - 22;
+  const pw = W - L - R, ph = H - T - B, band = pw / rows.length;
+  const bw = Math.max(1, Math.min(24, band * 0.72));
+  const max = niceMax(Math.max(...rows.map((r) => series.reduce((a, sr) => a + Math.max(0, r[sr.key] || 0), 0))));
+  const y = (v) => T + ph - (v / max) * ph;
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: "img", "aria-label": opts.label + ". Use left and right arrow keys to read each day." });
+  wrap.append(svg);
+  const ticks = max <= 4 ? Array.from({ length: max + 1 }, (_, i) => i) : [0, max / 2, max];
+  for (const t of ticks) {
+    svg.append(s("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), stroke: t === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+    const tx = s("text", { x: L - 6, y: y(t) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--pencil)", "font-variant-numeric": "tabular-nums" });
+    tx.textContent = opts.money ? (t >= 1000 ? Math.round(t / 1000) + "K" : (Number.isInteger(t) ? t : t.toFixed(1))) : fmtInt(t); svg.append(tx);
+  }
+  const lblIdx = rows.length <= 1 ? [0] : [0, Math.floor((rows.length - 1) / 2), rows.length - 1];
+  for (const i of new Set(lblIdx)) {
+    const tx = s("text", { x: L + band * (i + 0.5), y: H - 8, "text-anchor": i === 0 && rows.length > 1 ? "start" : i === rows.length - 1 && rows.length > 1 ? "end" : "middle", "font-size": 11, fill: "var(--pencil)" });
+    tx.textContent = fmtDay(rows[i].d); svg.append(tx);
+  }
+  const evs = eventsByDay(rows); let lastEvX = -99, lift = 0;
+  rows.forEach((r, i) => {
+    const cx = L + band * (i + 0.5);
+    if (evs.has(r.d)) {
+      lift = cx - lastEvX < 19 && !lift ? 19 : 0; lastEvX = cx;   // neighbouring markers step up instead of overlapping
+      svg.append(s("line", { x1: cx, x2: cx, y1: T - 3 - lift, y2: T + ph, stroke: "var(--brass)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0.8 }));
+      svg.append(s("circle", { cx, cy: T - 11 - lift, r: 8.5, fill: "var(--ev-fill)", stroke: "var(--surface)", "stroke-width": 2 }));
+      const tx = s("text", { x: cx, y: T - 7.5 - lift, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "var(--ev-ink)" });
+      tx.textContent = evs.get(r.d).n; svg.append(tx);
+    }
+    let base = 0; const segs = series.map((sr) => ({ sr, v: Math.max(0, r[sr.key] || 0) })).filter((x) => x.v > 0);
+    segs.forEach((sg, j) => {
+      const y0 = y(base), y1 = y(base + sg.v); base += sg.v;
+      let hgt = y0 - y1 - (j > 0 ? 2 : 0); if (hgt <= 0) hgt = 0.8;
+      const x = cx - bw / 2;
+      svg.append(j === segs.length - 1 ? s("path", { d: roundedTop(x, y1, bw, hgt, 4), fill: sg.sr.color }) : s("rect", { x, y: y1, width: bw, height: hgt, fill: sg.sr.color }));
+    });
+  });
+  // hover layer
+  const cross = s("line", { y1: T, y2: T + ph, stroke: "var(--pencil)", "stroke-width": 1, opacity: 0 }); svg.append(cross);
+  const hit = s("rect", { x: L, y: 0, width: pw, height: T + ph, fill: "transparent" }); svg.append(hit);
+  const tip = h("div", { class: "tip" }); wrap.append(tip);
+  let cur = -1;
+  function show(i) {
+    if (i < 0 || i >= rows.length) return hide();
+    cur = i; const r = rows[i]; const cx = L + band * (i + 0.5);
+    cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("opacity", 0.5);
+    tip.replaceChildren(h("div", { class: "muted", style: "margin-bottom:4px" }, fmtDayY(r.d)));
+    for (const sr of series.slice().reverse()) tip.append(h("div", { class: "row" }, h("span", {}, h("span", { class: "key", style: `background:${sr.color}` }), sr.label), h("strong", {}, r[sr.key] == null ? "not reported yet" : (opts.money ? fmtChf(r[sr.key]) : fmtInt(r[sr.key])))));
+    if (evs.has(r.d)) for (const e of evs.get(r.d).list) tip.append(h("div", { style: "margin-top:6px" }, h("span", { class: "ev" }, evs.get(r.d).n), e.label));
+    tip.style.display = "block";
+    const px = (cx / W) * wrap.clientWidth; const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(0, px + 12 + tw > wrap.clientWidth ? px - tw - 12 : px + 12), Math.max(0, wrap.clientWidth - tw)) + "px"; tip.style.top = "8px";
+  }
+  function hide() { cur = -1; tip.style.display = "none"; cross.setAttribute("opacity", 0); }
+  hit.addEventListener("pointermove", (ev) => { const b = svg.getBoundingClientRect(); const mx = ((ev.clientX - b.left) / b.width) * W; show(Math.floor((mx - L) / band)); });
+  hit.addEventListener("pointerleave", hide); svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", (ev) => { if (ev.key === "ArrowRight") { show(Math.min(rows.length - 1, cur + 1)); ev.preventDefault(); } if (ev.key === "ArrowLeft") { show(cur < 0 ? rows.length - 1 : Math.max(0, cur - 1)); ev.preventDefault(); } });
+  // legend, event list, table view
+  if (series.length > 1) wrap.append(h("div", { class: "legend" }, series.map((sr) => h("span", {}, h("i", { style: `background:${sr.color}` }), sr.label))));
+  if (evs.size && opts.eventLegend !== false) wrap.append(h("div", { class: "legend" }, [...evs.entries()].map(([d, v]) => h("span", {}, h("span", { class: "ev" }, v.n), `${fmtDay(d)}: ${v.list.map((e) => e.label).join("; ")}`))));
+  wrap.append(h("div", { class: "small muted", style: "margin-top:4px" }, `Total in period: ${opts.money ? fmtChf(total) : fmtInt(total)}` + (opts.note ? ". " + opts.note : "")));
+  const tb = h("table", {}, h("tr", {}, h("th", {}, "Day"), series.map((sr) => h("th", { class: "n" }, sr.label))),
+    known.slice().reverse().map((r) => h("tr", {}, h("td", {}, fmtDayY(r.d)), series.map((sr) => h("td", { class: "n" }, opts.money ? fmtChf(r[sr.key] || 0) : fmtInt(r[sr.key] || 0))))));
+  wrap.append(h("details", {}, h("summary", {}, "Show as table"), h("div", { class: "scroll" }, tb)));
+}
+
+// MARK: sections
+function periodRows() { const P = DATA.summaries[PERIOD]; return P ? DATA.daily.filter((r) => r.d >= P.start && r.d <= P.end) : []; }
+function table(cols, rows, empty) {
+  if (!rows.length) return h("div", { class: "empty" }, empty);
+  return h("div", { class: "scroll" }, h("table", {}, h("tr", {}, cols.map((c) => h("th", { class: c.n ? "n" : null }, c.label))),
+    rows.map((r) => h("tr", {}, cols.map((c) => h("td", { class: c.n ? "n" : null }, c.f(r)))))));
+}
+function renderCharts() {
+  const rows = periodRows(); const T = DATA.tables[PERIOD] || {};
+  columnChart($("#c-downloads"), rows, ser("first", "redownload"),
+    { label: "Downloads per day", empty: missingText("sales") });
+  columnChart($("#c-proceeds"), rows, ser("p_monthly", "p_yearly", "p_lifetime", "p_other"),
+    { label: "Proceeds per day by product", money: true, empty: missingText("sales"), note: DATA.rates.missing.length ? `Left out (no rate in rates.json): ${DATA.rates.missing.join(", ")}` : "" });
+  columnChart($("#c-subs"), rows, ser("trial_start", "trial_to_paid", "cancel"),
+    { label: "Trials and subscriptions per day", empty: missingText("sales") });
+  const subTable = T.sub_events || [];
+  if (subTable.length) $("#c-subs").append(h("details", {}, h("summary", {}, "All subscription events in this period"), table([{ label: "Event (Apple's name)", f: (r) => r.event }, { label: "Count", n: 1, f: (r) => fmtInt(r.n) }], subTable, "")));
+  renderFunnel(); renderSources(T); renderCampaigns(T); renderCountries(T); renderOffers(); renderImpact(); renderReviews(); renderVersions();
+}
+function renderFunnel() {
+  const host = $("#c-funnel"); host.replaceChildren();
+  const c = DATA.summaries[PERIOD].cur;
+  if (!analyticsOk()) return host.append(h("div", { class: "empty" }, missingText("analytics")));
+  const steps = [["Impressions", c.impressions, "var(--f1)"], ["Product page views", c.page_views, "var(--f2)"], ["First-time downloads", c.a_first, "var(--f4)"]];
+  const max = Math.max(1, ...steps.map((x) => x[1]));
+  const f = h("div", { class: "funnel" });
+  steps.forEach(([lbl, v, col], i) => {
+    f.append(h("div", { class: "step" }, h("div", { class: "hbar", style: "grid-template-columns: 1fr 70px" }, h("span", {}, lbl), h("span", { class: "n", style: "text-align:right;font-variant-numeric:tabular-nums" }, fmtInt(v)))),
+      h("div", { class: "bar", style: `width:${(v / max) * 100}%;background:${col}` }));
+    if (i < steps.length - 1) {
+      const nx = steps[i + 1][1]; const minBase = i === 0 ? 50 : 20;
+      f.append(h("div", { class: "conv" }, v ? (v >= minBase ? `↓ ${(100 * nx / v).toFixed(1)}% continue (${fmtInt(nx)} of ${fmtInt(v)})` : `↓ ${fmtInt(nx)} of ${fmtInt(v)} (too few for a percentage)`) : "↓ –"));
+    }
+  });
+  host.append(f, h("div", { class: "small muted", style: "margin-top:8px" }, "Counts are events (one person can see the app several times). Downloads here come from the Analytics report and can differ slightly from the Sales report."));
+  host.append(h("details", {}, h("summary", {}, "Show as table"), table([{ label: "Step", f: (r) => r[0] }, { label: "Count", n: 1, f: (r) => fmtInt(r[1]) }], steps, "")));
+}
+function hbars(rows, labelF, valF) {
+  const max = Math.max(1, ...rows.map(valF));
+  return h("div", {}, rows.map((r) => h("div", { class: "hbar", title: `${labelF(r)}: ${fmtInt(valF(r))}` }, h("span", {}, labelF(r)), h("div", { class: "track" }, h("div", { class: "fill", style: `width:${(valF(r) / max) * 100}%` })), h("span", { class: "n", style: "text-align:right;font-variant-numeric:tabular-nums" }, fmtInt(valF(r))))));
+}
+function renderSources(T) {
+  const host = $("#c-sources"); host.replaceChildren();
+  if (!analyticsOk()) return host.append(h("div", { class: "empty" }, missingText("analytics")));
+  const rows = (T.sources || []).filter((r) => r.downloads || r.impressions || r.page_views);
+  if (!rows.length) return host.append(h("div", { class: "empty" }, "No downloads in this period."));
+  host.append(hbars(rows.filter((r) => r.downloads), (r) => r.source, (r) => r.downloads));
+  host.append(table([{ label: "Source", f: (r) => r.source }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Page views", n: 1, f: (r) => fmtInt(r.page_views) }, { label: "First-time downloads", n: 1, f: (r) => fmtInt(r.downloads) }], rows, ""));
+}
+function renderCampaigns(T) {
+  const host = $("#c-campaigns"); host.replaceChildren();
+  if (!analyticsOk()) return host.append(h("div", { class: "empty" }, missingText("analytics")));
+  host.append(h("h2", { style: "font-size:13px;margin-top:8px" }, "Campaign tokens"),
+    table([{ label: "Campaign token (ct)", f: (r) => r.campaign }, { label: "First-time downloads", n: 1, f: (r) => fmtInt(r.downloads) }], T.campaigns || [],
+      "No downloads through campaign links in this period. Create a link in App Store Connect › Apps › ScreenGuard › Analytics › Acquisition › Campaigns (or add ?ct=youtube&pt=YOUR_PROVIDER_ID to the App Store link). Apple hides very small numbers in this report for privacy."),
+    h("h2", { style: "font-size:13px;margin-top:12px" }, "Referring websites and apps"),
+    table([{ label: "Referrer", f: (r) => r.referrer }, { label: "First-time downloads", n: 1, f: (r) => fmtInt(r.downloads) }], T.referrers || [], "No referrer data in this period."));
+}
+function renderCountries(T) {
+  const host = $("#c-countries"); host.replaceChildren();
+  if (!salesOk()) return host.append(h("div", { class: "empty" }, missingText("sales")));
+  host.append(table([{ label: "Country", f: (r) => country(r.country) }, { label: "First-time", n: 1, f: (r) => fmtInt(r.first) }, { label: "Redownloads", n: 1, f: (r) => fmtInt(r.redownload) }, { label: "Purchases", n: 1, f: (r) => fmtInt(r.iap) }, { label: "Proceeds", n: 1, f: (r) => fmtChf(r.proceeds) }],
+    (T.countries || []).filter((r) => r.first || r.redownload || r.iap || r.proceeds), "No downloads in this period."));
+}
+function renderOffers() {
+  const host = $("#c-offers"); host.replaceChildren();
+  const rows = DATA.offer_codes || [];
+  const sec = (DATA.sections || {}).offers;
+  if (!rows.length && (DATA.mac_only || []).includes("offers")) return host.append(h("div", { class: "empty" }, "Only in the Mac dashboard."));
+  if (!rows.length) return host.append(h("div", { class: "empty" }, sec ? (sec.action || sec.message) : "Press Refresh."));
+  host.append(table([
+    { label: "Offer (reference name)", f: (r) => h("span", {}, r.ref_name, r.configured ? null : h("span", { class: "pill", style: "margin-left:6px" }, "seen in reports only")) },
+    { label: "Code(s)", f: (r) => [r.codes.join(", ") || (r.one_time_codes ? `${r.one_time_codes} one-time codes` : "–")] },
+    { label: "Product", f: (r) => (r.product || "").replace("screenguard.pro.", "") || "–" },
+    { label: "Redeemed", n: 1, f: (r) => salesOk() ? fmtInt(r.redemptions) : "–" },
+    { label: "Paying after", n: 1, f: (r) => salesOk() ? fmtInt(r.paid_after) : "–" },
+    { label: "Proceeds", n: 1, f: (r) => salesOk() ? fmtChf(r.proceeds) : "–" },
+  ], rows, ""));
+  host.append(h("div", { class: "small muted", style: "margin-top:6px" }, "All time. “Paying after” = subscriptions that moved from the code's offer to the normal price." + (salesOk() ? "" : " Redemption numbers need the vendor number.")));
+}
+function sumKey(o, k) { return o ? o[k] : 0; }
+function renderImpact() {
+  const host = $("#c-impact"); host.replaceChildren();
+  const rows = DATA.impact || [];
+  if (!rows.length) return host.append(h("div", { class: "empty" }, "No events in events.json yet."));
+  const sOk = salesOk(), aOk = analyticsOk();
+  const cell = (r, k, ok, money) => {
+    if (!ok) return "–";
+    const f = money ? fmtChf : fmtInt; const kb = (r.before_known || {})[k] || 0, ka = (r.after_known || {})[k] || 0;
+    const b = kb ? f(sumKey(r.before, k)) : "–";
+    if (!ka) return `${b} → not reported yet`;
+    return `${b} → ${f(sumKey(r.after, k))}` + (ka < r.window ? ` (${ka} of ${r.window} days)` : "");
+  };
+  host.append(table([
+    { label: "Date", f: (r) => fmtDayY(r.event.date) },
+    { label: "Action", f: (r) => h("span", {}, r.event.label, " ", h("span", { class: "pill" }, r.event.type || "event")) },
+    { label: "First-time downloads", n: 1, f: (r) => cell(r, "first", sOk) },
+    { label: "Proceeds", n: 1, f: (r) => cell(r, "proceeds", sOk, true) },
+    { label: "Page views", n: 1, f: (r) => cell(r, "page_views", aOk) },
+    { label: "Trials", n: 1, f: (r) => cell(r, "trial_start", sOk) },
+    { label: "Code / link", n: 1, f: (r) => [r.code_redemptions != null ? `${fmtInt(r.code_redemptions)} redemptions` : "", r.campaign_downloads != null ? ` ${fmtInt(r.campaign_downloads)} link downloads` : ""].join("") || "–" },
+    { label: "Status", f: (r) => r.complete ? "complete" : "still collecting" },
+  ], rows, ""));
+  host.append(h("div", { class: "small muted", style: "margin-top:6px" }, "Read “4 → 9” as: 4 in the 7 days before, 9 from the event day on. Several events on the same days share the effect, so they cannot be told apart."));
+}
+function stars(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
+function renderReviews() {
+  const host = $("#c-reviews"); host.replaceChildren();
+  const R = DATA.reviews || {};
+  if (!R.ratings) return host.append(h("div", { class: "empty" }, "Press Refresh."));
+  const rt = R.ratings;
+  host.append(h("div", { class: "sub" }, rt.count ? `${rt.average.toFixed(1)} ★ from ${fmtInt(rt.count)} ratings` : "No star ratings yet", R.written_total == null ? " · written reviews: not set up on this Mac" : ` · ${fmtInt(R.written_total)} written reviews`,
+    h("span", { class: "muted" }, ` · storefronts checked: ${(R.countries_checked || []).length}`)));
+  if (rt.count) host.append(table([{ label: "Storefront", f: (r) => country(r[0]) }, { label: "Ratings", n: 1, f: (r) => fmtInt(r[1].count) }, { label: "Average", n: 1, f: (r) => r[1].average.toFixed(1) }], Object.entries(rt.by_country), ""));
+  const list = R.reviews || [];
+  if (!list.length && R.written_total != null) host.append(h("div", { class: "empty", style: "margin-top:10px" }, "No written reviews yet. Asking happy users in the app (SKStoreReviewController) is the usual way to get the first ones."));
+  for (const r of list.slice(0, 8)) host.append(h("div", { class: "review" }, h("div", {}, h("span", { class: "stars", "aria-label": `${r.rating} of 5 stars` }, stars(r.rating)), " ", h("b", {}, r.title || ""), h("span", { class: "muted small" }, ` · ${r.reviewerNickname || ""} · ${country(r.territory) || ""} · ${(r.createdDate || "").slice(0, 10)}`)), h("div", { class: "small" }, r.body || "")));
+}
+const STATE_WORDS = { READY_FOR_SALE: "Live on the App Store", DEVELOPER_REJECTED: "Pulled back by you (Developer Rejected)", WAITING_FOR_REVIEW: "Waiting for review", IN_REVIEW: "In review", PENDING_DEVELOPER_RELEASE: "Approved, waiting for you to release", PREPARE_FOR_SUBMISSION: "Being prepared", REJECTED: "Rejected by App Review", REPLACED_WITH_NEW_VERSION: "Replaced by a newer version", PROCESSING_FOR_DISTRIBUTION: "Processing" };
+function renderVersions() {
+  const host = $("#c-versions"); host.replaceChildren();
+  const A = DATA.app || {};
+  if (!A.versions) return host.append(h("div", { class: "empty" }, "Press Refresh."));
+  host.append(h("div", { class: "sub" }, `Live now: ${A.live_version || "?"} (since ${fmtDayY(A.live_since)}). First released ${fmtDayY(A.release_date)}.`));
+  host.append(table([{ label: "Version", f: (r) => r.version }, { label: "State", f: (r) => STATE_WORDS[r.state] || r.state }, { label: "Created", f: (r) => fmtDayY(r.created) }], A.versions, ""));
+}
+
+// MARK: AppsFlyer
+/** "12 (40%)" from a base of 10, else "3 of 8" (small-number rule). */
+function countOf(n, base) {
+  if (n == null) return "–";
+  if (!base) return fmtInt(n);
+  return base >= 10 ? `${fmtInt(n)} (${Math.round(100 * n / base)}%)` : `${fmtInt(n)} of ${fmtInt(base)}`;
+}
+const perUnit = (cost, n) => cost && n ? fmtUsd(cost / n) : "–";
+function renderAfChannels(A, S) {
+  const host = $("#c-af-channels"); host.replaceChildren();
+  if (!S || !S.has_data) return host.append(afEmpty(A));
+  const hasCost = S.has_cost && S.total.cost != null;
+  const rows = S.sources.map((r) => Object.assign({}, r)).concat([Object.assign({ source: "Total", total: true }, S.total)]);
+  const b = (r, x) => r.total ? h("b", {}, x) : x;
+  const res = (k) => (r) => b(r, countOf(r[k], r.installs));
+  const cpu = (k) => (r) => b(r, hasCost ? perUnit(r.cost, r[k]) : "–");
+  host.append(groupedTable([
+    { label: "Media source", cols: [{ label: "Source", f: (r) => b(r, r.source) }] },
+    { label: "Results (AppsFlyer)", cols: [{ label: "Installs", n: 1, f: (r) => b(r, fmtInt(r.installs)) }, { label: "First locks", n: 1, f: res("sg_first_block_created") },
+      { label: "Trials", n: 1, f: res("af_start_trial") }, { label: "Subscriptions", n: 1, f: res("af_subscribe") }] },
+    { label: "Cost (CHF, from AppsFlyer)", cols: [{ label: "Cost", n: 1, f: (r) => b(r, hasCost && r.cost != null ? fmtUsd(r.cost) : "–") }, { label: "Per install", n: 1, f: cpu("installs") },
+      { label: "Per first lock", n: 1, f: cpu("sg_first_block_created") }, { label: "Per trial", n: 1, f: cpu("af_start_trial") }] },
+  ], rows, ""));
+  host.querySelector("tr:last-child").classList.add("total");
+  host.append(h("div", { class: "note" }, "Percent is the share of that source's installs, shown from a base of 10, else “3 of 8”. Cost is “–” until the ad network's cost is connected in AppsFlyer; it is in AppsFlyer's report currency (CHF for this account), so for Meta the CHF figures on the Meta tab are the exact ones. Events are counted by install day."));
+}
+const fmtUsd = (v) => v == null ? "–" : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
+const fmtPct = (r) => !r || r.num == null ? "–" : r.pct != null ? r.pct + "%" : (r.den ? `${fmtInt(r.num)} of ${fmtInt(r.den)}` : "–");
+function afEmpty(A) {
+  if (!A.connected) return h("div", { class: "empty" }, h("b", {}, "AppsFlyer not connected. "), "Put the API V2 token as the only line into ~/.appstoreconnect/appsflyer_api_token, then press Refresh. Everything else on this page works without it.");
+  if (!A.fetched_at) return h("div", { class: "empty" }, "Token found. Press Refresh to pull the AppsFlyer reports.");
+  return h("div", { class: "empty" }, "No installs reported by AppsFlyer in this period yet. The SDK ships with app version 1.6.1; numbers appear after the first installs of that version (AppsFlyer reports with a delay of a few hours).");
+}
+function renderAppsFlyer() {
+  const A = DATA.appsflyer || {}; const S = (A.periods || {})[PERIOD];
+  const hosts = ["#c-af-installs", "#c-af-funnel", "#c-af-sources", "#c-af-retention"].map((x) => $(x));
+  hosts.forEach((x) => x.replaceChildren());
+  renderAfChannels(A, S);
+  if (!S || !S.has_data) { hosts.forEach((x) => x.append(afEmpty(A))); }
+  else {
+    columnChart(hosts[0], S.daily, ser("organic", "paid"), { label: "Installs per day, organic vs from ads", empty: "No installs." });
+    const t = S.total;
+    hosts[0].append(h("div", { class: "small muted" }, `Organic ${fmtInt(S.organic.installs)} · from ads and links ${fmtInt(S.non_organic.installs)} · impressions ${S.total.impressions == null ? "–" : fmtInt(S.total.impressions)} · clicks ${S.total.clicks == null ? "–" : fmtInt(S.total.clicks)}`));
+    if (!S.has_events) hosts[1].append(h("div", { class: "empty", style: "margin-bottom:8px" }, "The report has no in-app event columns yet: no event has been sent. They appear once users of 1.6.1 finish onboarding."));
+    const max = Math.max(1, ...S.funnel.map((x) => x.n)); const cols = ["var(--f1)", "var(--f2)", "var(--f3)", "var(--f4)"];
+    const f = h("div", { class: "funnel" });
+    S.funnel.forEach((st, i) => {
+      f.append(h("div", { class: "step" }, h("div", { class: "hbar", style: "grid-template-columns: 1fr 70px" }, h("span", {}, st.step === "Installs" ? "Installs" : st.step.replace("sg_", "").replace(/_/g, " ")), h("span", { style: "text-align:right;font-variant-numeric:tabular-nums" }, fmtInt(st.n)))),
+        h("div", { class: "bar", style: `width:${(st.n / max) * 100}%;background:${cols[i]}` }));
+      if (i) f.append(h("div", { class: "conv" }, `${fmtPct(st.of_previous)} of the step before · ${fmtPct(st.of_installs)} of installs`));
+    });
+    hosts[1].append(f, h("div", { class: "small muted", style: "margin-top:8px" }, "Percent only from 10 in the step before. Recent installs have had less time to finish, so the last days look worse than they will."));
+    const cost = S.has_cost && t.cost != null;
+    const col = [{ label: "Source", f: (r) => r.source }, { label: "Campaign", f: (r) => r.campaign || "" }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Clicks", n: 1, f: (r) => fmtInt(r.clicks) },
+      { label: "Installs", n: 1, f: (r) => fmtInt(r.installs) }, { label: "Cost", n: 1, f: (r) => cost ? fmtUsd(r.cost) : "–" },
+      { label: "Onboarding", n: 1, f: (r) => fmtInt(r.sg_onboarding_complete) }, { label: "Permission", n: 1, f: (r) => fmtInt(r.sg_permission_granted) }, { label: "First lock", n: 1, f: (r) => fmtInt(r.sg_first_block_created) },
+      { label: "Cost / first lock", n: 1, f: (r) => r.cost_per_first_lock == null ? "–" : fmtUsd(r.cost_per_first_lock) },
+      { label: "Trials", n: 1, f: (r) => fmtInt(r.af_start_trial) }, { label: "Subscriptions", n: 1, f: (r) => fmtInt(r.af_subscribe) }, { label: "Purchases", n: 1, f: (r) => fmtInt(r.af_purchase) }, { label: "Revenue", n: 1, f: (r) => fmtUsd(r.revenue) }];
+    if (!S.has_cost) hosts[2].append(h("div", { class: "small muted", style: "margin-bottom:6px" }, "The report has no cost column: connect cost data of the ad networks in AppsFlyer (Integrated partners › each network › Cost), then Cost and Cost / first lock fill by themselves."));
+    hosts[2].append(h("h2", { style: "font-size:13px;margin-top:4px" }, "Media sources"), table(col.filter((c) => c.label !== "Campaign"), S.sources, ""));
+    hosts[2].append(h("h2", { style: "font-size:13px;margin-top:12px" }, "Campaigns from ads and links (organic left out)"), table(col, S.campaigns, "No campaign installs in this period."));
+    hosts[2].append(h("div", { class: "small muted", style: "margin-top:6px" }, "Events are counted by install day. Revenue is what the app reported to AppsFlyer, not Apple's proceeds: use the Sales numbers on the App Store tab for money."));
+    const rcols = [{ label: "Source", f: (r) => r.source }, ...S.retention[0].cells.map((c, i) => ({ label: c.label, n: 1, f: (r) => fmtPct(r.cells[i].of_installs) + (r.cells[i].n ? ` (${fmtInt(r.cells[i].n)})` : "") }))];
+    hosts[3].append(table(rcols, S.retention, ""), h("div", { class: "small muted", style: "margin-top:6px" }, "Share of installs, event count in brackets. Percent only from 10 installs."));
+  }
+  const host = $("#c-af-skan"); host.replaceChildren();
+  const K = (A.skan || {}); const rows = (K.periods || {})[PERIOD] || [];
+  if (!A.connected) host.append(afEmpty(A));
+  else if (K.unavailable) host.append(h("div", { class: "empty" }, "Not available: " + K.unavailable));
+  else if (!K.fetched_at) host.append(h("div", { class: "empty" }, "Press Refresh to pull the SKAN report."));
+  else if (!rows.length) host.append(h("div", { class: "empty" }, "No SKAdNetwork postbacks in this period yet. They arrive 1 to 2 days after an install, and only for installs from ads."));
+  else host.append(table([{ label: "Source", f: (r) => r.source }, { label: "SKAN installs", n: 1, f: (r) => fmtInt(r.installs) }, { label: "Cost", n: 1, f: (r) => fmtUsd(r.cost) }, { label: "Revenue", n: 1, f: (r) => fmtUsd(r.revenue) }], rows, ""));
+}
+
+// MARK: Meta ads tab (channel code: only the content; tabs, period and status are shared)
+function groupedTable(groups, rows, empty) {
+  if (!rows.length) return h("div", { class: "empty" }, empty);
+  const cols = groups.flatMap((g, gi) => g.cols.map((c, ci) => Object.assign({ sep: gi > 0 && ci === 0 }, c)));
+  const cls = (c) => [c.n ? "n" : "", c.sep ? "sep" : ""].filter(Boolean).join(" ") || null;
+  return h("div", { class: "scroll" }, h("table", { class: "compact" },
+    h("tr", {}, groups.map((g, gi) => h("th", { class: "grp" + (gi > 0 ? " sep" : ""), colspan: g.cols.length }, g.label))),
+    h("tr", {}, cols.map((c) => h("th", { class: cls(c) }, c.label))),
+    rows.map((r) => h("tr", {}, cols.map((c) => h("td", { class: cls(c) }, c.f(r)))))));
+}
+const budgetText = (r) => r.daily_budget != null ? fmtChf(r.daily_budget) + "/day" : r.lifetime_budget != null ? fmtChf(r.lifetime_budget) + " total" : "–";
+const statusPill = (r) => h("span", { class: "pill" }, (r.status || "unknown").toLowerCase().replace(/_/g, " "));
+const chf = (v) => v == null ? "–" : fmtChf(v);
+function renderMetaAds() {
+  const host = $("#tab-meta"); host.replaceChildren();
+  const M = DATA.meta_ads || {}; const S = (M.periods || {})[PERIOD];
+  if (!M.connected) return host.append(h("div", { class: "empty" }, h("b", {}, "Meta not connected. "), M.help || "", " Everything on the other tabs works without it."));
+  if (!M.fetched_at || !S) return host.append(h("div", { class: "empty" }, M.fetched_at ? "No data for this period." : "Token found. Press Refresh to pull the Meta ad account."));
+  const T = S.total, A = S.af;
+  const none = (S.campaigns || []).length === 0;
+  const kpis = h("div", { class: "grid kpis" });
+  kpis.append(
+    tile("Spend", chf(T.spend), { cap: "Meta, CHF, Zurich days. Ad account " + M.account + "." }),
+    tile("Impressions", T.impressions == null ? null : fmtInt(T.impressions), { cap: "Meta: how often the ads were shown.", why: "No spend yet." }),
+    tile("Link clicks", T.link_clicks == null ? null : fmtInt(T.link_clicks), { cap: "Meta: clicks on the link in the ad (inline link clicks).", why: "No spend yet." }),
+    tile("CTR", T.ctr && T.ctr.den ? fmtPct(T.ctr) : null, { cap: "Meta: all clicks ÷ impressions. Percent only from 10 impressions.", why: "No impressions yet." }),
+    tile("CPM", T.cpm == null ? null : fmtChf(T.cpm), { cap: "Meta: spend per 1,000 impressions.", why: "No impressions yet." }),
+    tile("Installs (AppsFlyer)", A.installs == null ? null : fmtInt(A.installs), { cap: "AppsFlyer: installs of media source “Facebook Ads”. Result numbers come from AppsFlyer, not from Meta.", why: "AppsFlyer has no Facebook Ads installs in this period." }),
+    tile("CHF per first lock (AppsFlyer)", A.cost_per_first_lock == null ? null : fmtChf(A.cost_per_first_lock), { sub: A.first_lock != null ? `${fmtInt(A.first_lock)} first locks` : null, cap: "Meta spend ÷ AppsFlyer sg_first_block_created.", why: "Needs spend and at least one first lock." }),
+    tile("CHF per trial (AppsFlyer)", A.cost_per_trial == null ? null : fmtChf(A.cost_per_trial), { sub: A.trial != null ? `${fmtInt(A.trial)} trials` : null, cap: "Meta spend ÷ AppsFlyer af_start_trial.", why: "Needs spend and at least one trial." }),
+  );
+  host.append(kpis);
+  const rows = S.daily || [];
+  const chartCard = h("div", { class: "card" }, h("h2", {}, "Daily spend vs installs"), h("div", { class: "sub" }, "Spend from Meta (Zurich days), installs from AppsFlyer (UTC days, media source Facebook Ads). Same days, two scales: two charts on one time line rather than one chart with two axes."));
+  const c1 = h("div", {}), c2 = h("div", {});
+  const subH = (k, src) => h("div", { class: "subchart-h" }, h("i", { style: `background:${SERIES[k].color}` }), SERIES[k].label, h("span", {}, src));
+  chartCard.append(subH("spend", "Meta, CHF"), c1, subH("af_installs", "AppsFlyer, media source Facebook Ads"), c2); host.append(chartCard);
+  columnChart(c1, rows, ser("spend"), { label: "Spend per day", money: true, height: 170, eventLegend: false, empty: "No spend data in this period." });
+  columnChart(c2, rows, ser("af_installs"), { label: "AppsFlyer installs per day from Facebook Ads", height: 170, empty: "AppsFlyer has no data for this period." });
+  const campEmpty = "No campaigns yet in the Meta ad account. A drafted (paused) campaign appears here with 0 spend.";
+  const mcols = [{ label: "Spend", n: 1, f: (r) => chf(r.spend) }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Link clicks", n: 1, f: (r) => fmtInt(r.link_clicks) },
+    { label: "CTR", n: 1, f: (r) => fmtPct(r.ctr) }, { label: "CPM", n: 1, f: (r) => chf(r.cpm) }];
+  const afNote = (r) => r.af_match === "ambiguous" ? h("span", { class: "pill", title: "Two Meta campaigns share this name, so AppsFlyer cannot tell them apart" }, "name used twice") : null;
+  const card = (title, sub, ...kids) => h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, title), h("div", { class: "sub" }, sub), ...kids);
+  host.append(card("Campaigns", "Meta's numbers on the left; results from AppsFlyer on the right, matched by campaign name (media source Facebook Ads).",
+    groupedTable([
+      { label: "Campaign (Meta)", cols: [{ label: "Name", f: (r) => h("div", { class: "namecell", title: "Objective: " + (r.objective || "–") }, h("span", {}, r.name), h("div", { class: "meta-line" }, statusPill(r), " ", budgetText(r))) }] },
+      { label: "Delivery (reported by Meta)", cols: mcols.concat([{ label: "Meta installs", n: 1, f: (r) => fmtInt(r.installs_meta) }]) },
+      { label: "Results (from AppsFlyer)", cols: [{ label: "Installs", n: 1, f: (r) => r.af_match === "matched" ? fmtInt(r.af.installs) : afNote(r) || "–" }, { label: "First lock", n: 1, f: (r) => fmtInt(r.af.first_lock) },
+        { label: "Trials", n: 1, f: (r) => fmtInt(r.af.trial) }, { label: "CHF / install", n: 1, f: (r) => chf(r.af.cost_per_install) },
+        { label: "CHF / first lock", n: 1, f: (r) => chf(r.af.cost_per_first_lock) }, { label: "CHF / trial", n: 1, f: (r) => chf(r.af.cost_per_trial) }] },
+    ], S.campaigns || [], campEmpty),
+    (S.af_unmatched || []).length ? h("div", { class: "note" }, "AppsFlyer campaigns from Facebook Ads without a Meta campaign of the same name: " + S.af_unmatched.join(", ") + ". They are counted in the top row, not in a campaign row.") : null));
+  host.append(card("Ads", "Hook rate = 3-second video plays ÷ impressions; thruplay rate = thruplays (15 s or to the end) ÷ impressions. Only video ads have them, “–” otherwise. AppsFlyer results have no ad level, so they appear per campaign above.",
+    groupedTable([{ label: "Ad (Meta)", cols: [{ label: "Name", f: (r) => h("div", { class: "namecell" }, h("span", {}, r.name), h("div", { class: "meta-line" }, statusPill(r), " ", r.campaign || "–")) }] },
+      { label: "Delivery (reported by Meta)", cols: mcols.concat([{ label: "Hook rate", n: 1, f: (r) => fmtPct(r.hook_rate) }, { label: "Thruplay rate", n: 1, f: (r) => fmtPct(r.thruplay_rate) }, { label: "Meta installs", n: 1, f: (r) => fmtInt(r.installs_meta) }]) }],
+      S.ads || [], "No ads yet in the Meta ad account.")));
+  host.append(h("div", { class: "note" }, "Time zones: Meta counts days in Europe/Zurich, AppsFlyer in UTC, so a day's spend and installs can be shifted by a few hours. “Reported by Meta” installs are Meta's own count and can double with AppsFlyer; the decision of 27.11. is that results (installs, first locks, trials) come from AppsFlyer. Percent only from a base of 10, else “3 of 8”; CHF per result shows “–” when spend or the result count is 0. Recent days are revised by Meta: every Refresh re-pulls the newest 7 days."
+    + (M.af_fetched_at ? "" : " AppsFlyer has not been pulled yet, so the results columns are empty.")));
+}
+
+
+// MARK: Hosted (web) mode: Supabase sign-in, data from the private bucket, refresh through the edge function.
+// In local mode (127.0.0.1) none of this runs. The two values below are filled in by dashboard/build_web.py.
+const HOSTED = !["127.0.0.1", "localhost"].includes(location.hostname);
+const SB_URL = "https://riqasmmesitspurvvuam.supabase.co", SB_KEY = "sb_publishable_TlM4xz6xB26VVnhu8ATeYw_shbEkrRg";
+let SB = null;
+// An invite or password-reset link lands here with #access_token=…&type=invite|recovery: remember it before supabase-js reads the hash.
+const LINK_TYPE = new URLSearchParams(location.hash.slice(1)).get("type");
+const CALM = "Something went wrong. Please try again in a moment.";
+function loadScript(src) { return new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = () => no(new Error("script")); document.head.append(el); }); }
+async function sbObject(name) {   // fresh copy of one object: a short-lived signed URL is never served from a stale cache
+  const { data, error } = await SB.storage.from("dashboard").createSignedUrl(name, 60);
+  if (error || !data) return null;
+  const r = await fetch(data.signedUrl, { cache: "no-store" });
+  return r.ok ? r : null;
+}
+async function sbJson(name) { const r = await sbObject(name); return r ? r.json() : null; }
+function showLogin(msg, calm) {
+  const box = $("#login"); box.hidden = false; $("#signout").hidden = true; box.replaceChildren();
+  const err = h("div", { class: "msg" + (calm ? " calm" : ""), role: "alert" }, msg || "");
+  const email = h("input", { type: "email", name: "email", autocomplete: "username", required: "", autocapitalize: "off", spellcheck: "false", inputmode: "email" });
+  const pw = h("input", { type: "password", name: "password", autocomplete: "current-password", required: "" });
+  const btn = h("button", { type: "submit" }, "Sign in");
+  box.append(h("div", { class: "login-card" }, h("div", { class: "kicker" }, "ScreenGuard · Marketing"), h("h2", {}, "Sign in"),
+    h("form", { onsubmit: async (ev) => {
+      ev.preventDefault(); btn.disabled = true; err.className = "msg calm"; err.textContent = "Signing in…";
+      try {
+        const { error } = await SB.auth.signInWithPassword({ email: email.value.trim(), password: pw.value });
+        if (error) { err.className = "msg"; err.textContent = "That did not work. Check email and password."; btn.disabled = false; return; }
+        await startHosted();
+      } catch (e) { err.className = "msg"; err.textContent = CALM; btn.disabled = false; }
+    } }, h("label", {}, "Email", email), h("label", {}, "Password", pw), err, btn),
+    h("button", { type: "button", class: "linkish", onclick: async () => {
+      if (!email.value.trim()) { err.className = "msg calm"; err.textContent = "Enter your email first, then tap again."; return; }
+      try { await SB.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: location.origin + location.pathname }); } catch (e) {}
+      err.className = "msg calm"; err.textContent = "If this address has access, a link to set a new password is on its way.";
+    } }, "Forgot password?")));
+}
+function showSetPassword(first) {
+  const box = $("#login"); box.hidden = false; $("#signout").hidden = true; box.replaceChildren();
+  const err = h("div", { class: "msg calm", role: "alert" }, "");
+  const pw = h("input", { type: "password", name: "new-password", autocomplete: "new-password", required: "", minlength: "12" });
+  const btn = h("button", { type: "submit" }, "Save password");
+  box.append(h("div", { class: "login-card" }, h("div", { class: "kicker" }, "ScreenGuard · Marketing"), h("h2", {}, first ? "Choose your password" : "New password"),
+    h("form", { onsubmit: async (ev) => {
+      ev.preventDefault();
+      if (pw.value.length < 12) { err.className = "msg"; err.textContent = "Use at least 12 characters (let Passwords suggest one)."; return; }
+      btn.disabled = true; err.className = "msg calm"; err.textContent = "Saving…";
+      try {
+        const { error } = await SB.auth.updateUser({ password: pw.value });
+        if (error) { err.className = "msg"; err.textContent = "That did not work. The link may have expired: ask for a new one."; btn.disabled = false; return; }
+        history.replaceState(null, "", location.pathname);
+        await startHosted(true);
+      } catch (e) { err.className = "msg"; err.textContent = CALM; btn.disabled = false; }
+    } }, h("label", {}, "Password", pw), err, btn)));
+}
+async function startHosted(passwordSet) {
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) return showLogin(LINK_TYPE ? "That link has expired or was already used. Sign in, or use Forgot password." : "", true);
+  if (!passwordSet && (LINK_TYPE === "invite" || LINK_TYPE === "recovery")) return showSetPassword(LINK_TYPE === "invite");
+  let member = false;
+  try { const { data, error } = await SB.rpc("is_member"); member = !error && data === true; } catch (e) {}
+  if (!member) { await SB.auth.signOut(); return showLogin("This account has no access to the dashboard.", true); }
+  $("#login").hidden = true; $("#signout").hidden = false;
+  load(false);
+}
+async function bootHosted() {
+  if (!SB_URL.startsWith("https://") || SB_KEY.startsWith("__") || SB_URL.includes("YOUR-PROJECT") || SB_KEY.includes("REPLACE_ME")) { document.body.append(h("div", { class: "loaderr" }, "The web dashboard is not configured yet.")); return; }
+  try { await loadScript("supabase.js"); SB = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" } }); }
+  catch (e) { return showLogin("The page could not start. Please reload.", true); }
+  $("#signout").addEventListener("click", async () => { try { await SB.auth.signOut(); } catch (e) {} location.reload(); });
+  await startHosted();
+}
+async function callAction(action, payload) {
+  const { error } = await SB.functions.invoke("dashboard-action", { body: { action, payload: payload || {} } });
+  if (error) {
+    let msg = CALM;
+    try { const j = await error.context.json(); if (j && j.error) msg = String(j.error); } catch (e) {}
+    throw new Error(msg);
+  }
+}
+/** Trigger the workflow and wait until status.json shows a newer finished run (about 1 to 2 minutes). */
+async function runHosted(action, payload) {
+  const before = await sbJson("status.json");
+  await callAction(action, payload);
+  const prev = before && before.finished_at;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 10 * 60 * 1000) {
+    await new Promise((r) => setTimeout(r, 5000));
+    const st = await sbJson("status.json");
+    if (st && !st.running && st.finished_at && st.finished_at !== prev) {
+      if (!st.ok) throw new Error(st.error || CALM);
+      return;
+    }
+  }
+  throw new Error("This is taking longer than usual. Reload the page in a few minutes.");
+}
+async function hostedCreatives() {
+  const j = await sbJson("creatives.json");
+  if (!j) throw new Error("No creatives data yet. Press Refresh.");
+  const paths = (j.assets || []).filter((a) => a.url).map((a) => "creative/" + a.id);
+  const signed = {};
+  if (paths.length) {
+    const { data } = await SB.storage.from("dashboard").createSignedUrls(paths, 3600);
+    for (const d of data || []) if (d.signedUrl) signed[d.path] = d.signedUrl;
+  }
+  for (const a of j.assets || []) if (a.url) a.url = signed["creative/" + a.id] || null;
+  return j;
+}
+
+// MARK: Creatives tab (rounds, assets, ideas; data in kreation/werbemittel.json and kreation/ideen.json)
+let CREA = null, CREA_ERR = null;
+async function loadCreatives(rerender) {
+  try {
+    if (HOSTED) { CREA = await hostedCreatives(); CREA_ERR = null; }
+    else { const r = await fetch("/api/creatives"); const j = await r.json(); if (j.error) throw new Error(j.error); CREA = j; CREA_ERR = null; }
+  }
+  catch (e) { CREA_ERR = String(e.message || e); }
+  if (rerender && TAB === "creatives") renderCreatives();
+}
+async function postJson(url, body) {
+  if (HOSTED) {   // same two calls as the local server; here they go through the edge function and the workflow
+    const m = url.match(/^\/api\/ideas\/(.+)$/);
+    await runHosted(m ? "idea_update" : "idea", m ? Object.assign({ id: decodeURIComponent(m[1]) }, body) : body);
+    return {};
+  }
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+  return j;
+}
+const ASSET_STATUS = { planned: "planned", draft: "draft", ready: "ready", live: "live", winner: "winner", loser: "loser", parked: "parked" };
+const IDEA_STATUS = [["idea", "Idea"], ["doing", "In the works"], ["tested", "Tested"], ["dropped", "Dropped"]];
+const ROUND_STATUS = { draft: "draft", live: "live", done: "done" };
+const stPill = (st, words) => h("span", { class: "pill st-" + st }, (words && words[st]) || st || "–");
+const fmtBytes = (b) => b == null ? "" : b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.round(b / 1e3) + " KB";
+function metaPeriod() { const M = (DATA && DATA.meta_ads) || {}; return M.connected ? (M.periods || {})[PERIOD] : null; }
+function assetCard(a) {
+  const media = a.url
+    ? (a.kind === "video"
+        ? h("div", { class: "asset-media" }, h("video", { src: a.url, controls: "", preload: "metadata", playsinline: "", muted: "", "aria-label": a.title }))
+        : h("div", { class: "asset-media" }, h("img", { src: a.url, alt: a.title, loading: "lazy" })))
+    : h("div", { class: "asset-media missing" }, a.exists ? "Preview not possible for this file type." : a.too_big ? h("span", {}, "Too large for the web page", h("br"), "Open it in the Mac dashboard.") : HOSTED && a.exists && !a.url ? "Preview not available." : h("span", {}, "Not made yet", h("br"), h("code", {}, a.file || "no file")));
+  const S = metaPeriod(); const ad = a.ad && S ? (S.ads || []).find((x) => x.name === a.ad) : null;
+  const nums = ad ? h("div", { class: "nums", title: "Meta, " + PERIOD_LABEL[PERIOD] + ". Ad: " + a.ad },
+    h("span", {}, "Spend"), h("span", {}, chf(ad.spend)), h("span", {}, "Impressions"), h("span", {}, fmtInt(ad.impressions)),
+    h("span", {}, "CTR"), h("span", {}, fmtPct(ad.ctr)), h("span", {}, "Hook rate"), h("span", {}, fmtPct(ad.hook_rate)),
+    h("span", {}, "Meta installs"), h("span", {}, fmtInt(ad.installs_meta))) : a.ad ? h("div", { class: "small" }, "Meta ad “" + a.ad + "”: no numbers yet.") : null;
+  return h("article", { class: "asset" }, media,
+    h("div", {}, stPill(a.status, ASSET_STATUS), " ", h("span", { class: "small" }, [a.kind, fmtBytes(a.size), a.modified].filter(Boolean).join(" · "))),
+    h("h3", {}, a.title || a.id),
+    a.hook ? h("div", { class: "hook" }, "“" + a.hook.replace(/^[“"]|[”"]$/g, "") + "”") : null,
+    a.note ? h("div", { class: "small" }, a.note) : null,
+    a.exists ? h("div", { class: "small" }, h("code", {}, a.file)) : null,
+    nums);
+}
+function roundCard(r, assets) {
+  const S = metaPeriod(); const camp = r.campaign && S ? (S.campaigns || []).find((c) => c.name === r.campaign) : null;
+  const facts = [["Channel", r.channel], ["Campaign", r.campaign], ["Question", r.question], ["Budget", r.budget],
+    ["Dates", r.start ? fmtDayY(r.start) + " – " + (r.end ? fmtDayY(r.end) : "open") : null], ["Result", r.result], ["Plan", r.doc ? h("code", {}, r.doc) : null]].filter((f) => f[1]);
+  const kpis = camp ? h("div", { class: "grid kpis", style: "margin-top:12px" },
+    tile("Spend (Meta)", chf(camp.spend), { cap: PERIOD_LABEL[PERIOD] + ", Zurich days." }),
+    tile("Installs (AppsFlyer)", camp.af_match === "matched" ? fmtInt(camp.af.installs) : null, { cap: "Matched by campaign name.", why: "No AppsFlyer installs for this campaign yet." }),
+    tile("CHF / install", camp.af && camp.af.cost_per_install != null ? chf(camp.af.cost_per_install) : null, { cap: "Meta spend ÷ AppsFlyer installs.", why: "Needs spend and installs." }),
+    tile("CHF / first lock", camp.af && camp.af.cost_per_first_lock != null ? chf(camp.af.cost_per_first_lock) : null, { cap: "Meta spend ÷ sg_first_block_created.", why: "Needs spend and a first lock." })) : null;
+  return h("div", { class: "card", style: "margin-top:14px" },
+    h("div", { class: "round-head" }, h("h2", {}, r.name || r.id), stPill(r.status, ROUND_STATUS)),
+    h("dl", { class: "round-facts" }, facts.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+    kpis,
+    camp ? null : r.campaign ? h("div", { class: "note" }, "No Meta campaign named “" + r.campaign + "” in this period yet: numbers appear here once it exists.") : null,
+    assets.length ? h("div", { class: "asset-grid" }, assets.map(assetCard)) : h("div", { class: "empty", style: "margin-top:14px" }, "No assets in this round yet. Set \"round\": \"" + r.id + "\" on an asset in kreation/werbemittel.json."));
+}
+function ideaRow(i, rounds) {
+  const err = h("span", { class: "formmsg err", role: "status" });
+  const sel = h("select", { "aria-label": "Status", onchange: async (ev) => {
+      ev.target.disabled = true;
+      try { await postJson("/api/ideas/" + encodeURIComponent(i.id), { status: ev.target.value }); await loadCreatives(true); }
+      catch (e) { err.textContent = " Not saved: " + e.message; ev.target.value = i.status; ev.target.disabled = false; } } },
+    IDEA_STATUS.map(([v, l]) => h("option", { value: v, selected: v === i.status ? "" : null }, l)));
+  const rnd = rounds.find((r) => r.id === i.round);
+  return h("div", { class: "idea" }, h("p", {}, i.text), sel,
+    h("div", { class: "small" }, [i.by, i.created ? fmtDayY(i.created) : null, rnd ? "for " + rnd.name : null].filter(Boolean).join(" · "), err));
+}
+function renderCreatives() {
+  const host = $("#tab-creatives"); host.replaceChildren();
+  if (CREA_ERR) return host.append(h("div", { class: "empty" }, "Could not load creatives: " + CREA_ERR));
+  if (!CREA) return host.append(h("div", { class: "empty" }, "Loading…"));
+  const C = CREA; const rounds = C.rounds || []; const assets = C.assets || [];
+  if (C.errors && C.errors.length) host.append(h("div", { class: "loaderr" }, C.errors.join(" ")));
+  if (C.ideas_uncommitted) host.append(h("div", { class: "commit-note", role: "note" }, h("b", {}, "Ideas not committed yet. "),
+    "They are saved in ", h("code", {}, C.files.ideas), " on this Mac only. Commit and push so the others see them."));
+
+  host.append(h("div", { class: "section-title", style: "margin-top:20px" }, "Test rounds"));
+  if (!rounds.length) host.append(h("div", { class: "empty" }, "No rounds yet. Add one in " + C.files.assets + "."));
+  for (const r of rounds) host.append(roundCard(r, assets.filter((a) => a.round === r.id)));
+
+  const pool = assets.filter((a) => !a.round || !rounds.some((r) => r.id === a.round));
+  host.append(h("div", { class: "section-title" }, "Not in a round yet"));
+  host.append(pool.length ? h("div", { class: "card" }, h("div", { class: "sub" }, "Drafts, tests and organic material. Give an asset a round in " + C.files.assets + " to test it."), h("div", { class: "asset-grid" }, pool.map(assetCard)))
+    : h("div", { class: "empty" }, "Every asset is in a round."));
+
+  host.append(h("div", { class: "section-title" }, "Ideas"));
+  const msg = h("span", { class: "formmsg", role: "status" });
+  const ta = h("textarea", { name: "text", placeholder: "Hook, scene, format, channel… one idea per entry", maxlength: "2000", required: "" });
+  const by = h("input", { name: "by", placeholder: "Your name", maxlength: "60", value: store.get("sg-idea-by") || "" });
+  const rs = h("select", { name: "round", "aria-label": "Round" }, h("option", { value: "" }, "No round yet"), rounds.map((r) => h("option", { value: r.id }, r.name)));
+  const btn = h("button", { type: "submit" }, "Add idea");
+  const form = h("form", { class: "idea-form", onsubmit: async (ev) => {
+    ev.preventDefault(); if (!ta.value.trim()) return;
+    btn.disabled = true; msg.className = "formmsg"; msg.textContent = "Saving…"; store.set("sg-idea-by", by.value.trim());
+    try { await postJson("/api/ideas", { text: ta.value, by: by.value, round: rs.value || null }); ta.value = ""; await loadCreatives(true); }
+    catch (e) { msg.className = "formmsg err"; msg.textContent = "Not saved: " + e.message; btn.disabled = false; }
+  } }, ta, h("div", { class: "row" }, by, rs, btn), msg);
+  const ideas = (C.ideas || []).slice().reverse();
+  const open = ideas.filter((i) => i.status === "idea" || i.status === "doing" || !i.status);
+  const closed = ideas.filter((i) => i.status === "tested" || i.status === "dropped");
+  host.append(h("div", { class: "card" }, h("div", { class: "sub" }, "Saved in " + C.files.ideas + " (in the repo). Newest first."), form,
+    open.length ? h("div", { class: "idea-list" }, open.map((i) => ideaRow(i, rounds))) : h("div", { class: "empty", style: "margin-top:14px" }, "No open ideas."),
+    closed.length ? h("details", { style: "margin-top:14px" }, h("summary", {}, `Tested or dropped (${closed.length})`), h("div", { class: "idea-list" }, closed.map((i) => ideaRow(i, rounds)))) : null));
+  host.append(h("div", { class: "note" }, "Rounds and assets are kept in " + C.files.assets + " (by hand or by Claude); only files listed there are shown. Numbers per asset come from the Meta ad with the same name (field \"ad\"), numbers per round from the Meta campaign with the same name, results from AppsFlyer. Period: " + PERIOD_LABEL[PERIOD] + "."));
+}
+
+// MARK: Overview (summary only: numbers from the other tabs, no new fetches)
+const metaChannel = () => {
+  const M = DATA.meta_ads || {}; if (!M.connected) return null;
+  const S = (M.periods || {})[PERIOD]; const base = { label: "Meta ads", tab: "meta", demo: DEMO };
+  if (!S) return Object.assign(base, { pending: true });
+  return Object.assign(base, { spend: S.total.spend, installs: S.af.installs, first_lock: S.af.first_lock, cpfl: S.af.cost_per_first_lock, daily: S.daily });
+};
+function goTab(id) { return (ev) => { ev.preventDefault(); selectTab(id); }; }
+function linkTile(tabId, tabName, label, value, opts) {
+  opts.cap = (opts.cap || "") + " Click for details.";
+  const t = tile(h("span", {}, label, h("span", { class: "muted" }, " · " + tabName)), value, opts);
+  return h("a", { class: "tilelink", href: "#" + tabId, onclick: goTab(tabId) }, t);
+}
+function renderOverview() {
+  const host = $("#tab-overview"); host.replaceChildren();
+  const P = DATA.summaries[PERIOD]; if (!P) return;
+  const c = P.cur, p = P.prev; const sOk = salesOk();
+  const A = DATA.appsflyer || {}; const S = (A.periods || {})[PERIOD]; const afOk = !!(S && S.has_data);
+  const afWhy = A.connected ? "AppsFlyer has no installs in this period yet." : "AppsFlyer is not connected (see Data sources).";
+  const chans = TABS.filter((t) => t.channel).map((t) => t.channel()).filter(Boolean);
+  const spend = chans.reduce((a, ch) => a + (ch.spend || 0), 0);
+  const paidLocks = DEMO ? chans.reduce((a, ch) => a + (ch.first_lock || 0), 0) : afOk ? S.non_organic.sg_first_block_created : null;   // demo: the synthetic Meta results stand in for AppsFlyer
+  const blended = spend > 0 && paidLocks ? spend / paidLocks : null;
+  const subsKnown = sOk && DATA.daily.some((r) => r.paid_subs != null);
+  const metaCh = chans.find((ch) => ch.tab === "meta");
+  const kpis = h("div", { class: "grid kpis" });
+  kpis.append(
+    linkTile("appstore", "App Store", "First-time downloads", sOk ? fmtInt(c.first) : null, { delta: sOk && delta(c.first, p && p.first), why: missingText("sales"), cap: "People who got the app for the first time." }),
+    linkTile("appstore", "App Store", "Proceeds (approx.)", sOk ? fmtChf(c.proceeds) : null, { delta: sOk && delta(c.proceeds, p && p.proceeds, true), why: missingText("sales"), cap: "After Apple's commission and taxes, CHF at fixed rates." }),
+    linkTile("appstore", "App Store", "Active paid subscribers", subsKnown && c.paid_subs != null ? fmtInt(c.paid_subs) : null, { sub: c.paid_subs_date ? "on " + fmtDayY(c.paid_subs_date) : null, why: sOk ? "No subscription snapshot in this period yet." : missingText("sales"), cap: "Monthly + yearly subscribers on the latest reported day." }),
+    linkTile("appsflyer", "AppsFlyer", "Installs", afOk ? fmtInt(S.total.installs) : null, { sub: afOk ? `${countOf(S.non_organic.installs, S.total.installs)} from ads` : null, why: afWhy, cap: "Each install counted once by AppsFlyer, organic and from ads." }),
+    linkTile("appsflyer", "AppsFlyer", "First locks", afOk ? fmtInt(S.total.sg_first_block_created) : null, { sub: afOk ? `${fmtInt(paidLocks)} from ads` : null, why: afWhy, cap: "Devices that created their first lock (sg_first_block_created), by install day." }),
+    linkTile("appsflyer", "AppsFlyer", "Trials", afOk ? fmtInt(S.total.af_start_trial) : null, { sub: afOk ? `${fmtInt(S.non_organic.af_start_trial)} from ads` : null, why: afWhy, cap: "Trials started (af_start_trial), by install day." }),
+    linkTile("meta", "Meta" + (DEMO ? " (demo)" : ""), "Ad spend", metaCh && metaCh.spend > 0 ? fmtChf(metaCh.spend) : null, { naText: metaCh ? "no spend yet" : "–", why: metaCh ? "No spend in this period yet." : "Meta is not connected.", cap: "Meta ad spend in CHF." }),
+    linkTile("meta", "all channels" + (DEMO ? " (demo)" : ""), "CHF per first lock", blended == null ? null : fmtChf(blended), { naText: "–", sub: blended != null ? `${fmtChf(spend)} for ${fmtInt(paidLocks)} first locks` : null,
+      why: spend > 0 ? "No first lock from ads yet." : "No ad spend yet.", cap: "Blended: spend of all connected ad networks ÷ first locks from paid sources in AppsFlyer." }),
+  );
+  host.append(kpis);
+
+  host.append(h("div", { class: "section-title" }, "Trend"));
+  const two = h("div", { class: "grid two" }); host.append(two);
+  const d1 = h("div", {}), d2 = h("div", {});
+  two.append(h("div", { class: "card" }, h("h2", {}, "Downloads per day"), h("div", { class: "sub" }, "First-time downloads and redownloads, from the Apple Sales report."), d1),
+    h("div", { class: "card" }, h("h2", {}, metaCh && metaCh.spend > 0 ? "Meta spend per day" : "Installs per day"), h("div", { class: "sub" }, metaCh && metaCh.spend > 0 ? "CHF, Zurich days" + (DEMO ? " (demo data)" : "") + "." : "Organic vs from ads, from AppsFlyer."), d2));
+  columnChart(d1, periodRows(), ser("first", "redownload"), { label: "Downloads per day", height: 170, empty: missingText("sales") });
+  if (metaCh && metaCh.spend > 0) columnChart(d2, metaCh.daily, ser("spend"), { label: "Meta spend per day", money: true, height: 170, eventLegend: false, empty: "No spend data in this period." });
+  else if (afOk) columnChart(d2, S.daily, ser("organic", "paid"), { label: "Installs per day, organic vs from ads", height: 170, empty: "No installs." });
+  else d2.append(h("div", { class: "empty" }, "No ad spend and no AppsFlyer installs in this period yet."));
+
+  host.append(h("div", { class: "section-title" }, "Channels"));
+  const card = h("div", { class: "card" }, h("h2", {}, "Ad channels"), h("div", { class: "sub" }, "Spend from the ad network, results from AppsFlyer (each install counted once)." + (DEMO ? " Meta row is demo data." : "")));
+  const link = (ch) => h("a", { href: "#" + ch.tab, onclick: goTab(ch.tab) }, ch.label + " →");
+  card.append(table([
+    { label: "Channel", f: (ch) => h("span", {}, link(ch), ch.demo ? h("span", { class: "pill", style: "margin-left:6px" }, "demo") : null) },
+    { label: "Spend", n: 1, f: (ch) => ch.spend > 0 ? fmtChf(ch.spend) : "no spend yet" },
+    { label: "AppsFlyer installs", n: 1, f: (ch) => ch.installs == null ? "–" : fmtInt(ch.installs) },
+    { label: "First locks", n: 1, f: (ch) => ch.first_lock == null ? "–" : fmtInt(ch.first_lock) },
+    { label: "CHF per first lock", n: 1, f: (ch) => ch.cpfl == null ? "–" : fmtChf(ch.cpfl) },
+  ], chans, "No ad channel connected yet. Meta and AppsFlyer are set up in the Data sources in the sidebar."));
+  host.append(card);
+}
+
+// MARK: series colours (one entity = one colour everywhere; slots from the brand palette in the <style> block)
+const SERIES = {
+  first: { label: "First-time downloads", color: "var(--c-indigo)" },
+  redownload: { label: "Redownloads", color: "var(--c-brass)" },
+  p_monthly: { label: "Monthly", color: "var(--c-sky)" },
+  p_yearly: { label: "Yearly", color: "var(--c-brass)" },
+  p_lifetime: { label: "Lifetime", color: "var(--c-plum)" },
+  p_other: { label: "Other", color: "var(--c-other)" },
+  trial_start: { label: "Trials started", color: "var(--c-teal)" },
+  trial_to_paid: { label: "Trial became paid", color: "var(--c-brass)" },
+  cancel: { label: "Subscription ended", color: "var(--c-plum)" },
+  organic: { label: "Organic", color: "var(--c-plum)" },
+  paid: { label: "From ads and links", color: "var(--c-teal)" },
+  af_installs: { label: "Installs (AppsFlyer)", color: "var(--c-teal)" },
+  spend: { label: "Spend (Meta, CHF)", color: "var(--c-rose)" },
+};
+const ser = (...keys) => keys.map((k) => Object.assign({ key: k }, SERIES[k]));
+
+// MARK: icons (inline, no external files)
+const ICONS = {
+  appstore: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  appsflyer: '<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>',
+  overview: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',
+  meta: '<path d="M3 15.5c0-4 2-8 4.6-8 3.6 0 5.2 9 8.8 9 1.9 0 3.6-1.8 3.6-4.6 0-3.3-1.8-6.4-4.2-6.4-2.6 0-4 3.4-5.6 6.2C8.6 14.5 7.4 17 5.6 17 4.2 17 3 16.4 3 15.5z"/>',
+  google: '<path d="M20 12.2h-7.5"/><path d="M19.6 10A8 8 0 1 0 20 12.2"/>',
+  tiktok: '<path d="M13 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M13 4c.5 2.6 2.4 4.3 5 4.5"/>',
+  asa: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/><path d="M11 8v6M8 11h6"/>',
+  creatives: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 15l4.5-4.5 4 4 2.5-2.5 6 6"/><circle cx="15.5" cy="9.5" r="1.5"/>',
+  reddit: '<path d="M4 18.5V7.5A3.5 3.5 0 0 1 7.5 4h9A3.5 3.5 0 0 1 20 7.5v6a3.5 3.5 0 0 1-3.5 3.5H8z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 13.5c1.4.9 3.6.9 5 0"/>',
+};
+const icon = (k) => { const el = document.createElementNS(NS, "svg"); el.setAttribute("viewBox", "0 0 24 24"); el.setAttribute("fill", "none"); el.setAttribute("stroke", "currentColor");
+  el.setAttribute("stroke-width", "1.8"); el.setAttribute("stroke-linecap", "round"); el.setAttribute("stroke-linejoin", "round"); el.setAttribute("aria-hidden", "true"); el.innerHTML = ICONS[k] || ""; return el; };
+
+// MARK: tabs (generic: a channel adds one entry here and one render function; without render it shows as "not connected")
+const TABS = [
+  { id: "overview", label: "Overview", icon: "overview", render: renderOverview },
+  { id: "appstore", label: "App Store", icon: "appstore", render: () => { renderKpis(); renderCharts(); } },
+  { id: "meta", label: "Meta ads", icon: "meta", render: renderMetaAds, channel: metaChannel },
+  { id: "appsflyer", label: "AppsFlyer", sub: "Attribution", icon: "appsflyer", render: renderAppsFlyer },
+  { id: "creatives", label: "Creatives", sub: "Rounds & ideas", icon: "creatives", render: renderCreatives },
+  { id: "google", label: "Google Ads", icon: "google" },
+  { id: "tiktok", label: "TikTok", icon: "tiktok" },
+  { id: "asa", label: "Apple Search Ads", icon: "asa" },
+  { id: "reddit", label: "Reddit", icon: "reddit" },
+];
+const LIVE = TABS.filter((t) => t.render);
+const tabFromHash = () => { const t = (location.hash || "").slice(1); return !t ? null : LIVE.some((x) => x.id === t) ? t : "overview"; };   // unknown hash: Overview
+let TAB = tabFromHash() || (LIVE.some((x) => x.id === store.get("sg-tab")) ? store.get("sg-tab") : "overview");
+function initTabs() {
+  for (const t of LIVE) if (!$("#tab-" + t.id)) $("#tab-overview").after(h("div", { class: "tabpanel", id: "tab-" + t.id, role: "region", "aria-label": t.label, hidden: "" }));
+}
+function renderTabs() {
+  const nav = $("#tabs"); nav.replaceChildren(); const off = $("#tabs-off"); off.replaceChildren();
+  for (const t of TABS) {
+    if (!t.render) { off.append(h("span", { class: "off", "aria-disabled": "true", title: t.label + ": not connected yet" }, icon(t.icon), h("span", { class: "lbl" }, t.label))); continue; }
+    const demo = t.id === "meta" && DEMO;
+    nav.append(h("a", { href: "#" + t.id, title: t.label + (t.sub ? " (" + t.sub + ")" : ""), "aria-current": t.id === TAB ? "page" : null,
+      onclick: (ev) => { ev.preventDefault(); selectTab(t.id); } }, icon(t.icon), h("span", { class: "lbl" }, t.label), t.sub ? h("small", {}, t.sub) : null, demo ? h("small", { class: "demo" }, "demo") : null));
+    $("#tab-" + t.id).hidden = t.id !== TAB;
+  }
+  $("#title").textContent = LIVE.find((t) => t.id === TAB).label;
+  document.title = (TAB === "overview" ? "" : LIVE.find((t) => t.id === TAB).label + " · ") + "ScreenGuard Marketing";
+}
+function selectTab(id) {
+  TAB = id; store.set("sg-tab", id); history.replaceState(null, "", location.search + "#" + id);
+  if (isNarrow()) setOpen(false);
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => { const t = tabFromHash(); if (t && t !== TAB) { TAB = t; render(); } });
+
+// MARK: status in the sidebar, the chip in the top bar, and Gardi
+const GARDI = {
+  stern: ["stern", "Something is blocked. Open the red note above."],
+  thinking: ["thinking", "Waiting on a source. Nothing to do yet."],
+  calm: ["calm", "All quiet at the gate."],
+  sleepy: ["sleepy", "Nothing pulled yet. Press Refresh."],
+  curious: ["curious", "Fetching fresh numbers…"],
+};
+function setGardi(mood) {
+  const [pose, say] = GARDI[mood]; const img = $("#gardi");
+  if (!img.src.endsWith(`gardi-${pose}.webp`)) img.src = `brand/gardi-${pose}.webp`;
+  $("#gardi-say").textContent = say; $("#sentry").title = "Gardi: " + say;
+}
+let LOAD_ERROR = null;
+function renderStatus() {
+  const box = $("#status"); box.replaceChildren();
+  const rail = $("#railstat"); rail.replaceChildren();
+  const chip = $("#statchip"); chip.replaceChildren();
+  const groups = DATA ? statusGroups() : [];
+  const item = (state, name, word, ...body) => h("details", { class: "src " + state },
+    h("summary", {}, h("span", { class: "ic", "aria-hidden": "true" }, ICON[state] || "•"), h("span", { class: "nm" }, name), h("span", { class: "st" }, word)),
+    h("div", { class: "body" }, ...body));
+  if (LOAD_ERROR) box.append(Object.assign(item("error", "Could not load data", "error", h("p", {}, LOAD_ERROR, " Is server.py still running?")), { open: true }));
+  if (DATA && !groups.length) box.append(item("waiting", "No data pulled yet", "", h("p", {}, "Press Refresh to load everything from App Store Connect.")));
+  const okNames = [];
+  for (const g of groups) {
+    if (g.state === "ok" && !g.action) { okNames.push(g.name); continue; }
+    const st = g.state === "ok" ? "tip" : g.state;
+    box.append(item(st, g.name, STATE_WORD[st],
+      g.what ? h("p", { class: "muted", style: "color:var(--cream-soft)" }, g.what.charAt(0).toUpperCase() + g.what.slice(1) + ".") : null,
+      h("p", {}, g.msgs.join(" ")),
+      g.action ? h("p", {}, h("b", {}, g.state === "ok" || g.state === "tip" ? "Tip: " : "What to do: "), g.action) : null));
+  }
+  if (okNames.length) box.append(item("ok", `${okNames.length} up to date`, "", h("p", {}, okNames.join(", ") + ".")));
+  // worst state drives the chip, the rail badge and Gardi
+  const bad = groups.filter((g) => g.state === "blocked" || g.state === "error").length + (LOAD_ERROR ? 1 : 0);
+  const wait = groups.filter((g) => g.state === "waiting" || g.state === "partial").length;
+  const summary = bad ? `${bad} blocked` + (wait ? ` · ${wait} waiting` : "") : wait ? `${wait} waiting · ${okNames.length} up to date` : groups.length ? "All sources up to date" : "No data yet";
+  chip.className = "statchip" + (bad ? " bad" : wait ? " wait" : "");
+  chip.append(h("span", { class: "dot", "aria-hidden": "true" }), summary); chip.title = "Data sources: " + summary + ". Opens the sidebar.";
+  const worst = bad ? "blocked" : wait ? "waiting" : "ok";
+  rail.append(h("button", { type: "button", title: "Data sources: " + summary, onclick: () => setMode("open") },
+    h("span", { class: "src " + worst, style: "background:none" }, h("span", { class: "ic" }, ICON[worst])), bad + wait ? h("span", { class: "count", style: bad ? null : "background:var(--brass-light);color:var(--night-ink)" }, bad + wait) : null));
+  setGardi(document.body.classList.contains("loading") ? "curious" : bad ? "stern" : wait ? "thinking" : DATA && !groups.length ? "sleepy" : "calm");
+}
+
+// MARK: sidebar (open / rail on wide windows, remembered; overlay on narrow ones)
+const narrowQ = window.matchMedia("(max-width: 900px)");
+const isNarrow = () => narrowQ.matches;
+const params = new URLSearchParams(location.search);
+let MODE = ["open", "rail"].includes(params.get("sidebar")) ? params.get("sidebar") : (store.get("sg-sidebar") === "rail" ? "rail" : "open");
+function applySidebar() {
+  const shell = $("#shell"), btn = $("#sidetoggle");
+  shell.classList.toggle("rail", MODE === "rail");
+  const expanded = isNarrow() ? shell.classList.contains("open") : MODE === "open";
+  btn.setAttribute("aria-expanded", String(expanded));
+  btn.title = isNarrow() ? (expanded ? "Close the menu" : "Open the menu") : (expanded ? "Collapse the sidebar to icons" : "Expand the sidebar");
+  $("#side").inert = isNarrow() && !expanded;
+}
+function setMode(m) {
+  if (isNarrow()) return setOpen(true);
+  MODE = m; store.set("sg-sidebar", m); applySidebar();
+  setTimeout(() => DATA && render(), 240);      // charts measure their width after the column has moved
+}
+function setOpen(on) { $("#shell").classList.toggle("open", on); applySidebar(); if (on) $("#side").querySelector("a, button")?.focus(); }
+$("#sidetoggle").addEventListener("click", () => isNarrow() ? setOpen(!$("#shell").classList.contains("open")) : setMode(MODE === "open" ? "rail" : "open"));
+$("#scrim").addEventListener("click", () => setOpen(false));
+$("#statchip").addEventListener("click", () => isNarrow() ? setOpen(true) : setMode("open"));
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && isNarrow() && $("#shell").classList.contains("open")) { setOpen(false); $("#sidetoggle").focus(); } });
+narrowQ.addEventListener("change", () => { $("#shell").classList.remove("open"); applySidebar(); });
+
+// MARK: page
+function renderPeriod() {
+  const seg = $("#period"); seg.replaceChildren();
+  for (const p of ["7", "30", "90", "all"]) seg.append(h("button", { "aria-pressed": String(p === PERIOD), onclick: () => { PERIOD = p; store.set("sg-period", p); render(); } }, PERIOD_LABEL[p]));
+  const P = DATA.summaries[PERIOD];
+  $("#periodnote").textContent = P ? `${fmtDayY(P.start)} – ${fmtDayY(P.end)}` + (P.prev ? `, compared with ${fmtDayY(P.prev_start)} – ${fmtDayY(P.prev_end)}` : "") : "";
+}
+function renderDemo() {
+  const box = $("#demo"); box.replaceChildren();
+  if (DEMO && TAB === "overview") box.append(h("div", { class: "demo-banner", role: "note" }, h("b", {}, "Demo data"),
+    h("span", {}, "The Meta numbers (spend, the Meta channel row, blended CHF per first lock) are synthetic; the rest is real. Remove ?demo=meta from the address to see real values.")));
+  if (DEMO && TAB === "meta") box.append(h("div", { class: "demo-banner", role: "note" }, h("b", {}, "Demo data"),
+    h("span", {}, "Synthetic Meta numbers built from tests/fixtures/meta_insights.json, for checking the layout. Not your ad account. Remove ?demo=meta from the address to see the real tab.")));
+}
+function render() {
+  if (!DATA) { renderStatus(); return; }
+  const lr = DATA.last_refresh;
+  if (HOSTED) $("#refreshed").textContent = lr ? `Data as of ${new Date(lr).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : "No refresh yet: press Refresh.";
+  else $("#refreshed").textContent = lr ? `Refreshed ${new Date(lr).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · ${DATA.last_refresh_seconds}s, ${DATA.requests} requests to Apple` : "Never refreshed: press Refresh.";
+  $("#delay").textContent = `Apple reports with a delay: sales about 1 day, analytics 1 to 3 days. Sales data through ${fmtDayY(DATA.sales_through)}, analytics through ${fmtDayY(DATA.analytics_through)}. Days not yet reported are shown as gaps, not zeros.`;
+  renderStatus(); renderPeriod(); renderTabs(); renderDemo();
+  LIVE.find((t) => t.id === TAB).render();
+  $("#foot").textContent = `CHF amounts use fixed rates from rates.json (as of ${DATA.rates.as_of || "?"}) and are approximate. Lifetime in the cache: ${fmtInt(DATA.lifetime.first)} first-time downloads, ${fmtChf(DATA.lifetime.proceeds)} proceeds.` + (DATA.rate_remaining != null ? ` Apple request budget left this hour: ${DATA.rate_remaining}.` : "");
+}
+// ?demo=meta: development only. Replaces the Meta tab's data with the synthetic payload from /api/demo/meta.
+const DEMO = params.get("demo") === "meta";
+async function load(refresh) {
+  const btn = $("#refresh"); const lbl = btn.querySelector(".lbl"); let timer;
+  if (refresh) {
+    btn.disabled = true; lbl.textContent = "Refreshing…"; document.body.classList.add("loading"); renderStatus();
+    if (HOSTED) $("#progress").textContent = "Refreshing… (takes 1–2 min)";
+    else timer = setInterval(async () => { try { const p = await (await fetch("/api/progress")).json(); $("#progress").textContent = p.running ? `${p.step}${p.total ? ` (${p.done}/${p.total})` : ""}` : ""; } catch (e) {} }, 700);
+  }
+  try {
+    let j;
+    if (HOSTED) {
+      if (refresh) await runHosted("refresh", {});
+      j = await sbJson("data.json");
+      if (!j) throw new Error("No data yet. Press Refresh.");
+    } else {
+      const res = await fetch("/api/data" + (refresh ? "?refresh=1" : ""));
+      j = await res.json();
+      if (j.error) throw new Error(j.error);
+    }
+    if (DEMO) j.meta_ads = await (await fetch("/api/demo/meta")).json();
+    DATA = j; LOAD_ERROR = null; $("#loaderr").textContent = "";
+    await loadCreatives(false);
+  } catch (e) {
+    LOAD_ERROR = String(e.message || e);
+    $("#loaderr").textContent = HOSTED ? LOAD_ERROR : "Could not load data: " + LOAD_ERROR + " Is server.py still running?";
+  } finally {
+    clearInterval(timer); $("#progress").textContent = ""; btn.disabled = false; lbl.textContent = "Refresh"; document.body.classList.remove("loading");
+    render();
+  }
+}
+initTabs(); applySidebar();
+if (isNarrow() && params.get("sidebar") === "open") setOpen(true);   // e.g. for a screenshot of the overlay
+$("#refresh").addEventListener("click", () => load(true));
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => DATA && render(), 150); });
+if (HOSTED) bootHosted(); else
+load(params.get("refresh") === "1");   // ?refresh=1 (used by the sgdash shell shortcut) pulls fresh data on open
+</script>
+</body>
+</html>
