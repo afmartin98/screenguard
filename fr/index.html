@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScreenGuard : tes apps ont enfin un garde</title>
+<meta name="description" content="ScreenGuard bloque les apps qui t’accaparent, aussi doucement ou fermement que tu veux, t’offre de courtes pauses conscientes quand tu en as besoin et te montre combien de temps tu regagnes. Sans compte, sans pub. Ce que tu bloques reste sur ton téléphone. Pour iPhone et iPad.">
+<meta name="apple-itunes-app" content="app-id=6760020453">
+<meta name="theme-color" content="#1D1A4D">
+<link rel="canonical" href="https://screenguardhq.com/fr/">
+<link rel="alternate" hreflang="en" href="https://screenguardhq.com/">
+<link rel="alternate" hreflang="de" href="https://screenguardhq.com/de/">
+<link rel="alternate" hreflang="fr" href="https://screenguardhq.com/fr/">
+<link rel="alternate" hreflang="it" href="https://screenguardhq.com/it/">
+<link rel="alternate" hreflang="x-default" href="https://screenguardhq.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ScreenGuard : tes apps ont enfin un garde">
+<meta property="og:description" content="Verrouille tes apps, en douceur ou fermement. Voici Gardi, ton portier.">
+<meta property="og:image" content="https://screenguardhq.com/assets/og.jpg?v=a45ef448">
+<meta property="og:url" content="https://screenguardhq.com/fr/">
+<meta property="og:locale" content="fr_CH">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon-64.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<script>/* old one-page anchors -> their new page */
+(function(){var m={'#tour':'how-it-works.html#tour','#medals':'how-it-works.html#medals','#offscreen':'how-it-works.html#offscreen',
+'#themes':'how-it-works.html#themes','#ipad':'how-it-works.html#ipad','#privacy':'how-it-works.html#privacy','#pro':'pro.html','#faq':'faq.html'},
+t=m[location.hash];if(t)location.replace(t.split('#')[0]+location.search+(t.indexOf('#')>0?'#'+t.split('#')[1]:''))})()</script>
+<script>/* First visit: Gardi's typed intro (intro.js). Not under reduced motion, not with a #anchor, not when storage is blocked,
+   and not for visitors from an ad: campaign tags and click ids in the URL (utm_*, af_*, pid, c, ct, fbclid, gclid, gbraid,
+   wbraid, dclid, ttclid, rdt_cid, msclkid, twclid, li_fat_id). An ad arrival counts as the first visit (marked as seen).
+   Test: ?intro=1 forces it (even with ad tags), ?intro=0 suppresses it. The timeout lifts the black if intro.js never starts. */
+(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search),f=q.get('intro'),ad=false;
+q.forEach(function(v,k){k=k.toLowerCase();if(/^(utm_|af_)/.test(k)||/^(pid|c|ct|fbclid|gclid|gbraid|wbraid|dclid|ttclid|rdt_cid|msclkid|twclid|li_fat_id)$/.test(k))ad=true});
+if(ad&&f!=='1'){localStorage.setItem('sg-intro-seen','ad');return}
+if(f==='0'||q.has('reduced')||matchMedia('(prefers-reduced-motion: reduce)').matches||(location.hash&&f!=='1'))return;
+if(f!=='1'&&localStorage.getItem('sg-intro-seen'))return;
+d.classList.add('intro-on');setTimeout(function(){if(!window.__sgIntro)d.classList.remove('intro-on')},2500)}catch(e){}})()</script>
+<link rel="preload" as="image" href="../assets/hero-gate.webp" imagesrcset="../assets/hero-gate-1400.webp 1400w, ../assets/hero-gate.webp 2400w" imagesizes="max(100vw, 138vh)">
+<link rel="stylesheet" href="../landing.css?v=b3973eb0">
+<script>/* Before first paint. html.gardi-night: 22:00 to 06:00 by the visitor's clock (test: ?gardi-hour=23); a Gardi stage marked
+   data-asleep then starts dozing and shows the dozing still, by day the awake one (gardi-meet.js follows the same rule).
+   Motion classes: p1 hero arrival, p2 headlines write themselves, p5 dusk follows the scroll, p6 startle hint.
+   Reduced motion gets none of them (stills and final states only). The timeout undoes p1 if motion.js never starts. */
+(function(){var d=document.documentElement;d.classList.add('js');
+var q=new URLSearchParams(location.search),h=q.get('gardi-hour')||q.get('hour');h=h&&!isNaN(+h)?+h:new Date().getHours();if(h>=22||h<6)d.classList.add('gardi-night');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+d.classList.add('p1','p2','p5','p6','p1-pre','p1-hide');
+setTimeout(function(){if(!window.__sgMotion)d.classList.remove('p1','p1-pre','p1-hide')},6000)})()</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ScreenGuard", "operatingSystem": "iOS 26.2, iPadOS 26.2", "applicationCategory": "UtilitiesApplication", "softwareVersion": "1.6", "inLanguage": "fr", "description": "ScreenGuard bloque les apps qui t’accaparent, aussi doucement ou fermement que tu veux, t’offre de courtes pauses conscientes quand tu en as besoin et te montre combien de temps tu regagnes. Sans compte, sans pub. Ce que tu bloques reste sur ton téléphone. Pour iPhone et iPad.", "url": "https://screenguardhq.com/fr/", "image": "https://screenguardhq.com/assets/og.jpg?v=a45ef448", "installUrl": "https://apps.apple.com/app/id6760020453", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CHF"}, "author": {"@type": "Person", "name": "Martin Affolter"}}</script>
+</head>
+
+<body>
+
+<!-- First visit only: Gardi's typed introduction over the black page (intro.js; html.intro-on is set in the head before
+     the first paint, never under reduced motion or without JS). The page below stays in place and loads meanwhile. -->
+<div class="sg-intro" id="sg-intro">
+  <p class="vh">Les téléphones sont de super outils. Mais ils savent aussi nous distraire. Ils nous éloignent des moments où nous devrions être présents. C’est là que j’interviens.</p>
+  <div class="intro-lines" aria-hidden="true"><p>Les téléphones sont de super outils.</p><p>Mais ils savent aussi nous distraire.</p><p>Ils nous éloignent des moments où nous devrions être présents.</p><p>C’est là que j’interviens.</p></div>
+  <div class="intro-ctl">
+    <button type="button" class="intro-sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="x" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Son</span></button>
+    <button type="button" class="intro-skip">Passer</button>
+  </div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="ScreenGuard, retour en haut">
+    <img src="../assets/icon-64.png" width="34" height="34" alt="">
+    <span>ScreenGuard</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="how-it-works.html">Comment ça marche</a>
+    <a href="pro.html">Pro</a>
+    <a href="faq.html">FAQ</a>
+    <a href="../support.html">Assistance</a>
+  </nav>
+  <a class="btn btn-small" href="https://apps.apple.com/app/id6760020453">Obtenir l’app</a>
+</header>
+
+
+<main id="top">
+
+<!-- ───────── Hero ───────── -->
+<section class="hero" id="hero">
+  <div class="scene" aria-hidden="true">
+    <img class="scene-art" src="../assets/hero-gate.webp"
+         srcset="../assets/hero-gate-1400.webp 1400w, ../assets/hero-gate.webp 2400w"
+         sizes="max(100vw, 138vh)" alt="" fetchpriority="high">
+    <span class="dim dim-pre"></span><span class="dim dim-dusk"></span>
+    <span class="lamp lamp-a"></span><span class="lamp lamp-b"></span>
+  </div>
+  <div class="scene scene-front">
+    <div class="meet-stage hero-stage" id="hero-gardi" data-hero data-avoid=".hero-copy > *, .hero-base > *" data-frame="0.6452,0.9124,0.7299" data-bundle-v="e3f34576">
+      <img class="meet-poster" src="../assets/gardi3d-hero.webp" srcset="../assets/gardi3d-hero-900.webp 900w, ../assets/gardi3d-hero.webp 1500w" sizes="(max-width: 860px) 440px, 680px" width="1500" height="1326" alt="" decoding="async">
+      <canvas class="meet-canvas" tabindex="0" aria-label="Gardi, le garde. Touche pour un salut." hidden></canvas>
+      <div class="meet-bubble" role="status"></div>
+      <div class="meet-toast" role="status"></div>
+    </div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="rule" aria-hidden="true"></p>
+      <h1>Tes apps ont enfin un&nbsp;garde.</h1>
+      <p class="lede">Voici Gardi, ton portier. Le doomscrolling, il le prend personnellement.</p>
+    </div>
+  </div>
+  <div class="hero-base">
+    <a class="as-badge" href="https://apps.apple.com/app/id6760020453"><img src="../assets/badges/badge-fr-black.svg" width="162" height="54" alt="Télécharger dans l’App Store"></a>
+    <p class="hero-note">Gratuit pour commencer · iPhone et iPad · Sans compte</p>
+  </div>
+  <a class="scroll-cue" href="#promise" aria-label="Fais défiler pour en savoir plus"><span></span></a>
+</section>
+
+<!-- ───────── At a glance ───────── -->
+<section class="paper promise overview" id="promise">
+  <div class="wrap">
+    <div class="narrow center">
+      <p class="kicker reveal">Verrouille tes apps. Fais des pauses sereines.</p>
+      <h2 class="display reveal">Reprends le contrôle de ton attention, sans lutter contre ton&nbsp;téléphone.</h2>
+      <p class="body-l reveal">ScreenGuard bloque les apps qui t’accaparent, aussi doucement ou fermement que tu veux, et te montre combien de temps tu regagnes.</p>
+    </div>
+    <div class="ov-grid">
+      <figure class="phone ov-phone reveal"><img src="../assets/fr/screen-shield.webp?v=6993bfef" width="660" height="1434" loading="lazy" alt="L’écran de l’app bloquée : Cette app peut attendre, avec Fermer et Faire une pause"></figure>
+      <ul class="ov-list">
+        <li class="reveal"><a class="ov-card" href="how-it-works.html#locks"><span class="kicker">Verrous</span><strong>Il ne quitte jamais son poste.</strong><span>Bloque des apps pour une durée choisie, tout le temps ou avec une limite de temps quotidienne. Doux, Exigeant ou Strict.</span></a></li>
+        <li class="reveal"><a class="ov-card" href="how-it-works.html#gentle"><span class="kicker">Verrous doux</span><strong>Un portier, pas un&nbsp;mur.</strong><span>Gardi te demande pourquoi tu viens, puis te laisse entrer quelques minutes. Faire demi-tour compte comme une victoire.</span></a></li>
+        <li class="reveal"><a class="ov-card" href="how-it-works.html#today"><span class="kicker">Aujourd’hui</span><strong>Mérite son salut.</strong><span>Un Score Focus quotidien, une série et une médaille à chaque étape.</span></a></li>
+        <li class="reveal"><a class="ov-card" href="how-it-works.html#offscreen"><span class="kicker">Widgets et activité en direct</span><strong>En service, même hors&nbsp;écran.</strong><span>Écran verrouillé, Dynamic Island et widgets. Un anneau discret, jamais de chrono qui défile.</span></a></li>
+      </ul>
+    </div>
+    <p class="ov-more reveal"><a class="btn btn-ink" href="how-it-works.html">Voir comment ça marche</a></p>
+  </div>
+</section>
+
+<!-- ───────── Privacy and price, in brief ───────── -->
+<section class="paper brief" id="brief">
+  <div class="wrap">
+    <div class="brief-grid">
+      <article class="brief-card reveal">
+        <p class="kicker">Privé par conception</p>
+        <h3>Discret, comme tout&nbsp;garde.</h3>
+        <p>Aucun compte, aucune pub, aucun serveur ScreenGuard. Ce que tu bloques reste sur tes appareils.</p>
+        <a class="more" href="how-it-works.html#privacy">Comment ScreenGuard reste privé</a>
+      </article>
+      <article class="brief-card reveal">
+        <p class="kicker">ScreenGuard Pro</p>
+        <h3>Gratuit pour commencer. Pro quand tu es&nbsp;prêt.</h3>
+        <p>En gratuit : un verrou pour une app, Doux et Exigeant, ton Score Focus et tes médailles. Pro ajoute le mode strict, plus de verrous et toutes les analyses, avec une semaine offerte aux nouveaux abonnés.</p>
+        <a class="more" href="pro.html">Comparer Gratuit et Pro</a>
+      </article>
+    </div>
+    <p class="center small reveal brief-faq">Des questions ? La <a href="faq.html">FAQ</a> a des réponses courtes.</p>
+  </div>
+</section>
+
+<!-- ───────── Final call ───────── -->
+<section class="dusk final" id="get" data-bundle-v="e3f34576" data-toast="Trouvé : {name} ({n}/{total})" data-say-startle="Je ne dormais PAS.">
+  <div class="wrap narrow center">
+    <div class="meet-stage get-stage" id="meet-stage" data-asleep data-hint=".psst" data-label-night="Gardi en figurine 3D interactive, il dort. Touche-le pour le réveiller, fais glisser pour le faire tourner.">
+      <img class="meet-poster still-day" src="../assets/gardi3d-awake.webp" width="640" height="640" loading="lazy" decoding="async" alt="Gardi, le garde royal">
+      <img class="meet-poster still-night" src="../assets/gardi3d-asleep.webp" width="640" height="640" loading="lazy" decoding="async" alt="Gardi, le garde royal">
+      <canvas class="meet-canvas" id="meet-canvas" tabindex="0" aria-label="Gardi, le garde. Touche pour un salut." hidden></canvas>
+      <div class="meet-bubble" id="meet-bubble" role="status"></div>
+      <div class="meet-toast" id="meet-toast" role="status"></div>
+    </div>
+    <p class="psst" aria-hidden="true">Psst. Touche-le.</p>
+    <p class="quote reveal">« Je garde la porte. »</p>
+    <h2 class="display reveal">Donne un garde à tes&nbsp;apps.</h2>
+    <div class="get-cta">
+      <a class="as-badge" href="https://apps.apple.com/app/id6760020453"><img src="../assets/badges/badge-fr-black.svg" width="162" height="54" alt="Télécharger dans l’App Store"></a>
+      <figure class="get-qr"><img src="../assets/app-store-qr.jpg" width="112" height="112" alt="QR code pour télécharger ScreenGuard dans l’App Store" loading="lazy" decoding="async"><figcaption>Scanne pour télécharger</figcaption></figure>
+    </div>
+    <p class="hero-note reveal">Gratuit pour commencer · Nécessite iOS 26.2 ou iPadOS 26.2 ou version ultérieure</p>
+    <details class="meet-panel" id="meet-panel"><summary><span>Que sait-il faire ?</span><span class="n" id="meet-count">0 / 7</span></summary>
+      <ul id="meet-list">
+          <li data-egg="salute" data-say="À votre service !"><i aria-hidden="true"></i><span><b>À votre service</b>Touche-le ou clique dessus.</span></li>
+          <li data-egg="hat" data-say="Attention au bonnet !"><i aria-hidden="true"></i><span><b>Attention au bonnet</b>Pique son bonnet.</span></li>
+          <li data-egg="dizzy" data-say="Doucement… la pièce tourne !"><i aria-hidden="true"></i><span><b>Trop de pichenettes</b>Continue à le titiller.</span></li>
+          <li data-egg="watch" data-say="Du doomscrolling ? Pas sous ma garde."><i aria-hidden="true"></i><span><b>Pas sous ma garde</b>Fais défiler la page très vite, secoue la souris comme un fou ou tape « scroll ».</span></li>
+          <li data-egg="doze"><i aria-hidden="true"></i><span><b>Petit somme</b>Laisse-le tranquille pendant 20 secondes.</span></li>
+          <li data-egg="night" data-say="Garde de nuit. Et si tu posais ton téléphone ?"><i aria-hidden="true"></i><span><b>Garde de nuit</b>Passe après 22 h.</span></li>
+          <li data-egg="jump" data-say="Claquement de talons !"><i aria-hidden="true"></i><span><b>Claquement de talons</b>Touche-le deux fois de suite.</span></li>
+      </ul>
+    </details>
+    <div class="meet-medal" id="meet-medal" hidden>
+      <svg viewBox="0 0 96 128" width="96" height="128" role="img" aria-label="Ami de la garde"><path d="M31 3H65V66L48 55L31 66Z" fill="#2A2B55" stroke="#F6F0E5" stroke-width="1.5" stroke-linejoin="round"/><rect x="27" y="3" width="42" height="9" rx="2.5" fill="#E9C783" stroke="#14152A" stroke-width="2"/><circle cx="48" cy="87" r="27" fill="#E9C783" stroke="#14152A" stroke-width="3"/><circle cx="48" cy="87" r="19.5" fill="none" stroke="#14152A" stroke-opacity=".22" stroke-width="1.6"/><polygon points="48.0,74.0 51.3,82.5 60.4,83.0 53.3,88.7 55.6,97.5 48.0,92.6 40.4,97.5 42.7,88.7 35.6,83.0 44.7,82.5" fill="#2A2B55" stroke="#14152A" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="37" cy="75" rx="6.5" ry="3" fill="#fff" fill-opacity=".85" transform="rotate(-35 37 75)"/></svg>
+      <div class="meet-medal-copy"><h3>Ami de la garde</h3><p>Tu les as trouvés tous les sept. Gardi te compte parmi ses amis.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="brand" href="#top"><img src="../assets/icon-64.png" width="30" height="30" alt=""><span>ScreenGuard</span></a>
+      <nav aria-label="Pied de page">
+        <a href="how-it-works.html">Comment ça marche</a>
+        <a href="pro.html">Pro</a>
+        <a href="faq.html">FAQ</a>
+        <a href="../support.html">Aide et assistance</a>
+        <a href="../privacy.html">Politique de confidentialité</a>
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Conditions d’utilisation</a>
+        <a href="mailto:support.screenguard@gmail.com">Contact</a>
+      </nav>
+    </div>
+    <p class="legal">Le mode strict, plus de verrous, toutes les analyses, le rapport hebdomadaire en détail, trois autres programmes et deux icônes d’app de plus nécessitent ScreenGuard Pro. Les fonctions Live Activity, Dynamic Island et widgets dépendent de ton appareil. Le déverrouillage par pompes utilise l’appareil photo de ton appareil ; aucune image ni vidéo n’est enregistrée, stockée ou envoyée. La synchro iCloud est facultative et fonctionne entre tes propres appareils avec le même compte Apple. Les écrans montrent des données d’exemple.</p>
+    <p class="legal">Apple, le logo Apple, iPhone, iPad, iPadOS, iCloud, Siri, AirDrop, Dynamic Island et Screen Time sont des marques d’Apple Inc., déposées aux États-Unis et dans d’autres pays et régions. App Store est une marque de service d’Apple Inc. ScreenGuard est une app indépendante, non affiliée à Apple Inc. et non approuvée par celle-ci.</p>
+    <nav class="langs" aria-label="Langue"><a href="../index.html" hreflang="en" lang="en">English</a> <a href="../de/index.html" hreflang="de" lang="de">Deutsch</a> <a href="../fr/index.html" hreflang="fr" lang="fr" aria-current="page">Français</a> <a href="../it/index.html" hreflang="it" lang="it">Italiano</a></nav>
+    <p class="legal">© 2026 Martin Affolter · Zürich, Switzerland</p>
+  </div>
+</footer>
+
+
+<script src="../intro.js?v=b28c9494" defer></script>
+<script src="../landing.js?v=f9742e84" defer></script>
+<script src="../gardi-meet.js?v=18c91220" defer></script>
+<script src="../motion.js?v=3b0c301e" defer></script>
+<script src="../download.js?v=21866b5e" defer></script>
+</body>
+</html>
