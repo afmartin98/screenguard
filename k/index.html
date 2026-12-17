@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScreenGuard Key</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1D1A4D">
+<link rel="icon" href="../assets/icon-64.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../landing.css?v=b3973eb0">
+<style>
+.key-card{min-height:100svh;display:flex;align-items:center}
+.key-card .btn{margin-top:0;width:100%;max-width:340px}
+.key-actions{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:34px}
+.btn-ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(246,240,229,.45)}
+.key-hint{font-size:15px;color:var(--cream-soft);max-width:340px;margin:0}
+.key-note{font-size:16px;color:var(--cream-soft);max-width:30em;margin:30px auto 0}
+.key-brand{display:inline-flex;align-items:center;gap:10px;color:var(--cream);text-decoration:none;font-weight:600;margin-bottom:28px}
+.key-card h1{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main class="dusk final key-card">
+  <div class="wrap narrow center">
+    <a class="key-brand" href="../"><img src="../assets/icon-64.png" width="34" height="34" alt=""><span>ScreenGuard</span></a>
+    <p class="rule" aria-hidden="true"></p>
+    <h1 class="display" id="headline"></h1>
+    <div class="key-actions">
+      <a class="btn btn-cream" id="open" href="#" hidden></a>
+      <a class="btn btn-ghost" id="store" href="https://apps.apple.com/app/id6760020453"></a>
+      <p class="key-hint" id="hint"></p>
+    </div>
+    <p class="key-note" id="note"></p>
+  </div>
+</main>
+<script>
+(function(){
+var T={
+en:{open:"Open in ScreenGuard",store:"Get ScreenGuard on the App Store",hint:"No ScreenGuard yet? Install it, then tap the link in your message again.",
+ note:"Holding a key is free and needs no account. Your friend only sees the lock’s name and the minutes asked for.",
+ none:"Key holders",noneNote:"A key holder is a friend who decides when you may unlock your apps. Open the link a friend sent you, or ask them to send it again.",
+ invite:"{n} wants you to hold their key",accept:"{n} now holds your key",request:"{n} asks to unlock {l} for {m} minutes",allow:"{n} allowed your unlock",deny:"{n} says: stay strong"},
+de:{open:"In ScreenGuard öffnen",store:"ScreenGuard im App Store holen",hint:"Noch kein ScreenGuard? Installiere die App und tippe dann noch einmal auf den Link in deiner Nachricht.",
+ note:"Einen Schlüssel zu halten ist kostenlos und braucht kein Konto. Dein Freund sieht nur den Namen der Sperre und die erbetenen Minuten.",
+ none:"Schlüsselhalter",noneNote:"Ein Schlüsselhalter ist ein Freund, der entscheidet, wann du deine Apps entsperren darfst. Öffne den Link, den dir ein Freund geschickt hat, oder bitte ihn, ihn noch einmal zu senden.",
+ invite:"{n} bittet dich, den Schlüssel zu halten",accept:"{n} hält jetzt deinen Schlüssel",request:"{n} bittet, {l} für {m} Minuten zu entsperren",allow:"{n} hat dein Entsperren erlaubt",deny:"{n} sagt: bleib stark"},
+fr:{open:"Ouvrir dans ScreenGuard",store:"Obtenir ScreenGuard sur l’App Store",hint:"Pas encore ScreenGuard ? Installe l’app, puis touche de nouveau le lien dans ton message.",
+ note:"Garder une clé est gratuit et sans compte. Ton ami voit seulement le nom du verrou et les minutes demandées.",
+ none:"Détenteurs de clé",noneNote:"Un détenteur de clé est un ami qui décide quand tu peux déverrouiller tes apps. Ouvre le lien qu’un ami t’a envoyé ou demande-lui de le renvoyer.",
+ invite:"{n} veut que tu gardes sa clé",accept:"{n} garde maintenant ta clé",request:"{n} demande de déverrouiller {l} pour {m} minutes",allow:"{n} a autorisé ton déverrouillage",deny:"{n} dit : tiens bon"},
+it:{open:"Apri in ScreenGuard",store:"Scarica ScreenGuard dall’App Store",hint:"Non hai ancora ScreenGuard? Installalo, poi tocca di nuovo il link nel tuo messaggio.",
+ note:"Tenere una chiave è gratis e non serve un account. Il tuo amico vede solo il nome del blocco e i minuti richiesti.",
+ none:"Custodi della chiave",noneNote:"Un custode della chiave è un amico che decide quando puoi sbloccare le tue app. Apri il link che ti ha mandato un amico o chiedigli di inviarlo di nuovo.",
+ invite:"{n} vuole che tu custodisca la sua chiave",accept:"{n} ora custodisce la tua chiave",request:"{n} chiede di sbloccare {l} per {m} minuti",allow:"{n} ha approvato il tuo sblocco",deny:"{n} dice: resisti"}
+};
+var lang=((navigator.language||"en")+"").slice(0,2).toLowerCase();
+var t=T[lang]||T.en;
+document.documentElement.lang=T[lang]?lang:"en";
+var raw=location.hash.replace(/^#/,""),p=null;
+function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
+ var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ return JSON.parse(new TextDecoder("utf-8").decode(u))}
+try{if(/^[A-Za-z0-9_-]+$/.test(raw)){p=dec(raw)}}catch(e){p=null}
+function s(v,max){return typeof v==="string"&&v.trim()?v.trim().slice(0,max||60):null}
+var line=null;
+if(p&&typeof p==="object"&&p.v===1){
+ var n=s(p.n),l=s(p.l),m=Number(p.m),f=null;
+ if(n){
+  if(p.t==="invite")f=t.invite;
+  else if(p.t==="accept")f=t.accept;
+  else if(p.t==="request"&&l&&isFinite(m)&&m>0&&m<=100000){f=t.request.replace("{l}",function(){return l}).replace("{m}",String(Math.round(m)))}
+  else if(p.t==="answer"&&p.d==="allow")f=t.allow;
+  else if(p.t==="answer"&&p.d==="deny")f=t.deny;
+  if(f)line=f.replace("{n}",function(){return n});
+ }
+}
+var h=document.getElementById("headline"),open=document.getElementById("open");
+document.getElementById("store").textContent=t.store;
+document.getElementById("hint").textContent=t.hint;
+if(line){h.textContent=line;open.textContent=t.open;open.href="screenguard://key?d="+raw;open.hidden=false;
+ document.getElementById("note").textContent=t.note;
+ document.title=line+" · ScreenGuard"}
+else{h.textContent=t.none;document.getElementById("note").textContent=t.noneNote;document.getElementById("hint").hidden=true}
+})();
+</script>
+</body>
+</html>
