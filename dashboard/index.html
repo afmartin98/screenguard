@@ -492,6 +492,7 @@ const SECTION_GROUPS = [
   ["Analytics", ["analytics"], "impressions, page views, sources, campaign links, sessions"],
   ["AppsFlyer", ["appsflyer", "appsflyer_skan", "appsflyer_postbacks"], "ads, installs by source, in-app events"],
   ["Meta ads", ["meta_ads"], "campaigns, spend, ad performance"],
+  ["Apple Ads", ["apple_ads"], "campaigns, spend, taps"],
   ["Offer codes", ["offers"], "which codes exist in App Store Connect"],
   ["Ratings and reviews", ["reviews"], ""],
   ["App versions", ["app"], ""],
@@ -1353,6 +1354,38 @@ const metaChannel = () => {
   if (!S) return Object.assign(base, { pending: true });
   return Object.assign(base, { spend: S.total.spend, installs: S.af.installs, first_lock: S.af.first_lock, cpfl: S.af.cost_per_first_lock, daily: S.daily, funnels: S.funnels });
 };
+const asaChannel = () => {
+  const M = DATA.apple_ads || {}; if (!M.connected) return null;
+  const S = (M.periods || {})[PERIOD]; const base = { label: "Apple Ads", tab: "asa" };
+  if (!S) return Object.assign(base, { pending: true });
+  return Object.assign(base, { spend: S.total.spend, installs: S.af.installs, first_lock: S.af.first_lock, cpfl: S.af.cost_per_first_lock, daily: S.daily });
+};
+const fmtStand = (iso) => { const d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString("de-CH", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
+function renderAppleAds() {
+  const host = $("#tab-asa"); host.replaceChildren();
+  const M = DATA.apple_ads || {}; const S = (M.periods || {})[PERIOD];
+  if (!M.connected) return host.append(h("div", { class: "empty" }, h("b", {}, "Apple Ads not connected. "), M.help || "", " Everything on the other tabs works without it."));
+  if (!M.fetched_at || !S) return host.append(h("div", { class: "empty" }, M.fetched_at ? "No data for this period." : (M.hosted ? "Apple Ads data refreshes from Martin\u2019s Mac." : "Keys found. Press Refresh to pull Apple Ads.")));
+  const T = S.total, A = S.af;
+  host.append(h("div", { class: "note", style: "margin-bottom:10px" }, "Stand: " + fmtStand(M.fetched_at) + " (vom Mac)"));
+  host.append(h("div", { class: "grid kpis" },
+    tile("Spend", fmtChf(T.spend), { cap: "Apple Ads, CHF (converted with rates.json when the account is not in CHF). Account " + (M.account || "–") + "." }),
+    tile("Impressions", T.impressions == null ? null : fmtInt(T.impressions), { cap: "Apple: how often the ads were shown.", why: "No spend yet." }),
+    tile("Taps", T.taps == null ? null : fmtInt(T.taps), { cap: "Apple: taps on the ads.", why: "No spend yet." }),
+    tile("TTR", T.ttr && T.ttr.den ? fmtPct(T.ttr) : null, { cap: "Apple: taps ÷ impressions. Percent only from 10 impressions.", why: "No impressions yet." }),
+    tile("Installs (Apple)", T.installs_apple == null ? null : fmtInt(T.installs_apple), { cap: "Apple's own install count; AppsFlyer is the decision basis.", why: "Apple reported no installs." }),
+    tile("Installs (AppsFlyer)", A.installs == null ? null : fmtInt(A.installs), { cap: "AppsFlyer: installs of media source “Apple Search Ads”.", why: "AppsFlyer has no Apple Search Ads installs in this period." }),
+    tile("CHF per first lock (AppsFlyer)", A.cost_per_first_lock == null || tooFew(A.first_lock) ? null : fmtChf(A.cost_per_first_lock), { sub: A.first_lock != null ? `${fmtInt(A.first_lock)} first locks` : null, cap: "Apple spend ÷ AppsFlyer sg_first_block_created. Shown from " + MIN_RESULTS + " first locks.", why: tooFew(A.first_lock) && T.spend ? fewText(A.first_lock) + "." : "Needs spend and at least one first lock." }),
+  ));
+  const camp = (r) => r.af_match === "ambiguous" ? h("span", { class: "pill", title: "Two campaigns share this name" }, "name used twice") : "–";
+  host.append(h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, "Campaigns"), h("div", { class: "sub" }, "Apple's numbers on the left; results from AppsFlyer on the right, matched by campaign name (media source Apple Search Ads)."),
+    table([{ label: "Campaign", f: (r) => r.name }, { label: "Spend", n: 1, f: (r) => fmtChf(r.spend) }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Taps", n: 1, f: (r) => fmtInt(r.taps) },
+      { label: "Installs (AF)", n: 1, f: (r) => r.af_match === "matched" ? fmtInt(r.af.installs) : camp(r) }, { label: "First lock", n: 1, f: (r) => fmtInt(r.af.first_lock) },
+      { label: "CHF / first lock", n: 1, f: (r) => costCell(r.af.cost_per_first_lock, r.af.first_lock) }], S.campaigns || [], "No Apple Ads campaigns with data in this period.")));
+  const unm = (S.af_unmatched || []).length ? " AppsFlyer campaigns from Apple Search Ads without an Apple campaign of the same name: " + S.af_unmatched.join(", ") + "." : "";
+  const mr = (M.missing_rates || []).length ? " Spend in " + M.missing_rates.join(", ") + " is left out: no rate in rates.json." : "";
+  host.append(h("div", { class: "note" }, "Days follow the ad account's time zone, AppsFlyer counts in UTC. Recent days are revised by Apple: every Refresh re-pulls the newest 7 days." + unm + mr));
+}
 function goTab(id) { return (ev) => { ev.preventDefault(); selectTab(id); }; }
 function linkTile(tabId, tabName, label, value, opts) {
   opts.cap = (opts.cap || "") + " Click for details.";
@@ -1457,7 +1490,7 @@ const TABS = [
   { id: "creatives", label: "Creatives", sub: "Rounds & ideas", icon: "creatives", render: renderCreatives },
   { id: "google", label: "Google Ads", icon: "google" },
   { id: "tiktok", label: "TikTok", icon: "tiktok" },
-  { id: "asa", label: "Apple Search Ads", icon: "asa" },
+  { id: "asa", label: "Apple Ads", icon: "asa", render: renderAppleAds, channel: asaChannel },
   { id: "reddit", label: "Reddit", icon: "reddit" },
 ];
 const LIVE = TABS.filter((t) => t.render);
