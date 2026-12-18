@@ -1083,7 +1083,7 @@ function renderMetaAds(sub) {
     tile("Spend", chf(T.spend), { cap: "Meta, CHF, Zurich days. Ad account " + M.account + "." }),
     tile("Impressions", T.impressions == null ? null : fmtInt(T.impressions), { cap: "Meta: how often the ads were shown.", why: "No spend yet." }),
     tile("Link clicks", T.link_clicks == null ? null : fmtInt(T.link_clicks), { cap: "Meta: clicks on the link in the ad (inline link clicks).", why: "No spend yet." }),
-    tile("CTR", T.ctr && T.ctr.den ? fmtPct(T.ctr) : null, { cap: "Meta: all clicks ÷ impressions. Percent only from 10 impressions.", why: "No impressions yet." }),
+    tile("Link CTR", T.link_ctr && T.link_ctr.den ? fmtPct(T.link_ctr) : null, { cap: "Meta: link clicks ÷ impressions" + (T.ctr && T.ctr.den ? ` (all clicks incl. profile, likes, video: ${fmtPct(T.ctr)})` : "") + ". Percent only from 10 impressions.", why: "No impressions yet." }),
     tile("CPM", T.cpm == null ? null : fmtChf(T.cpm), { cap: "Meta: spend per 1,000 impressions.", why: "No impressions yet." }),
     tile("Installs (AppsFlyer)", A.installs == null ? null : fmtInt(A.installs), { cap: "AppsFlyer: installs of media source “Facebook Ads”. Result numbers come from AppsFlyer, not from Meta.", why: "AppsFlyer has no Facebook Ads installs in this period." }),
     tile("CHF per first lock (AppsFlyer)", A.cost_per_first_lock == null || tooFew(A.first_lock) ? null : fmtChf(A.cost_per_first_lock), { sub: A.first_lock != null ? `${fmtInt(A.first_lock)} first locks` : null, cap: "Meta spend ÷ AppsFlyer sg_first_block_created. Shown from " + MIN_RESULTS + " first locks.", why: tooFew(A.first_lock) && T.spend ? fewText(A.first_lock) + "." : "Needs spend and at least one first lock." }),
@@ -1093,10 +1093,10 @@ function renderMetaAds(sub) {
     + (M.af_fetched_at ? "" : " AppsFlyer has not been pulled yet, so the results columns are empty."));
   const card = (title, sub, ...kids) => h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, title), h("div", { class: "sub" }, sub), ...kids);
   const mcols = [{ label: "Spend", n: 1, f: (r) => chf(r.spend) }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Link clicks", n: 1, f: (r) => fmtInt(r.link_clicks) },
-    { label: "CTR", n: 1, f: (r) => fmtPct(r.ctr) }, { label: "CPM", n: 1, f: (r) => chf(r.cpm) }];
+    { label: "Link CTR", n: 1, f: (r) => fmtPct(r.link_ctr) }, { label: "CPM", n: 1, f: (r) => chf(r.cpm) }];
   if (sub === "ads") {
     renderLeaderboard(host, S);
-    host.append(card("All delivery numbers per ad", "Impressions, CTR and CPM next to the Meta install count, for the ads in the leaderboard and those without spend.",
+    host.append(card("All delivery numbers per ad", "Impressions, link CTR and CPM next to the Meta install count, for the ads in the leaderboard and those without spend.",
       groupedTable([{ label: "Ad (Meta)", cols: [{ label: "Name", f: (r) => h("div", { class: "namecell" }, h("span", {}, r.name), h("div", { class: "meta-line" }, statusPill(r), " ", r.campaign || "–")) }] },
         { label: "Delivery (reported by Meta)", cols: mcols.concat([{ label: "Hook rate", n: 1, f: (r) => fmtPct(r.hook_rate) }, { label: "Thruplay rate", n: 1, f: (r) => fmtPct(r.thruplay_rate) }, { label: "Meta installs", n: 1, f: (r) => fmtInt(r.installs_meta) }]) }],
         S.ads || [], "No ads yet in the Meta ad account.")));
@@ -1272,7 +1272,7 @@ function assetCard(a) {
   const S = metaPeriod(); const ad = a.ad && S ? (S.ads || []).find((x) => x.name === a.ad) : null;
   const nums = ad ? h("div", { class: "nums", title: "Meta, " + PERIOD_LABEL[PERIOD] + ". Ad: " + a.ad },
     h("span", {}, "Spend"), h("span", {}, chf(ad.spend)), h("span", {}, "Impressions"), h("span", {}, fmtInt(ad.impressions)),
-    h("span", {}, "CTR"), h("span", {}, fmtPct(ad.ctr)), h("span", {}, "Hook rate"), h("span", {}, fmtPct(ad.hook_rate)),
+    h("span", {}, "Link CTR"), h("span", {}, fmtPct(ad.link_ctr)), h("span", {}, "Hook rate"), h("span", {}, fmtPct(ad.hook_rate)),
     h("span", {}, "Meta installs"), h("span", {}, fmtInt(ad.installs_meta))) : a.ad ? h("div", { class: "small" }, "Meta ad “" + a.ad + "”: no numbers yet.") : null;
   return h("article", { class: "asset" }, media,
     h("div", {}, stPill(a.status, ASSET_STATUS), " ", h("span", { class: "small" }, [a.kind, fmtBytes(a.size), a.modified].filter(Boolean).join(" · "))),
