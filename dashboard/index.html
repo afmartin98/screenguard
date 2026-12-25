@@ -159,8 +159,15 @@ h1 { font-size: 26px; line-height: 1.15; margin: 2px 0 0; font-weight: 600; lett
 .tabpanel [data-sub][hidden] { display: none; }
 button.more { margin: 10px 0 2px; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; background: transparent; color: var(--pencil); font: 13.5px/1.2 var(--serif); cursor: pointer; }
 button.more:hover { color: var(--ink); border-color: var(--axis); }
-.periodnote { font-size: 13px; color: var(--pencil); margin: 8px 0 0; }
+.periodnote { font-size: 13px; color: var(--pencil); margin: 10px 0 0; }
 .delaynote { font-size: 13px; color: var(--pencil); margin: 4px 0 0; }
+.fresh { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.fresh button { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--rule); background: var(--surface-low); color: var(--pencil); font: 12px/1.2 var(--serif); cursor: pointer; white-space: nowrap; }
+.fresh button:hover, .fresh button[aria-expanded="true"] { border-color: var(--axis); color: var(--ink); }
+.fresh .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); flex: none; }
+.fresh .old .dot { background: var(--brass); } .fresh .bad .dot { background: var(--bad); } .fresh .idle .dot { background: var(--axis); }
+.freshnote { font-size: 12.5px; color: var(--pencil); margin: 6px 0 0; } .freshnote:empty { display: none; }
+.todayline { font-size: 13px; color: var(--pencil); margin: 4px 0 0; } .todayline:empty { display: none; } .todayline b { color: var(--ink); font-weight: 600; }
 .demo-banner { display: flex; gap: 10px; align-items: baseline; margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--brass-light); color: var(--night-ink); font-size: 14px; }
 .demo-banner b { white-space: nowrap; letter-spacing: .12em; text-transform: uppercase; font-size: 11.5px; }
 .loaderr { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--bad-bg); color: var(--ink); font-size: 14px; }
@@ -206,6 +213,8 @@ tr:last-child td { border-bottom: 0; }
 table.compact th, table.compact td { padding: 7px 6px; }
 table.compact th.n { white-space: normal; line-height: 1.25; }
 table.compact td { font-size: 13px; }
+.cellsub { display: block; font-size: 11.5px; color: var(--muted); }
+.cellsub.wrap { white-space: normal; max-width: 58px; line-height: 1.2; margin-left: auto; }
 .namecell { min-width: 140px; }
 .namecell .meta-line { margin-top: 3px; font-size: 11.5px; color: var(--pencil); white-space: nowrap; }
 details { margin-top: 8px; }
@@ -223,12 +232,15 @@ details { margin-top: 8px; }
 .review { border-top: 1px solid var(--grid); padding: 8px 0; }
 .stars { letter-spacing: 1px; color: var(--brass); }
 .tabpanel[hidden] { display: none; }
+.tabpanel > .card:first-child, #tab-asa > .note:first-child, #tab-meta > .card:first-child { margin-top: 14px !important; }
+.card select:not(.idea select) { font: 13px/1.2 var(--serif); color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 10px; padding: 5px 8px; max-width: 100%; }
 .tilelink { display: flex; color: inherit; text-decoration: none; border-radius: 16px; }
 .tilelink > .tile { flex: 1; min-width: 0; }
 .tilelink:hover > .tile { border-color: var(--axis); }
 .tilelink .go { color: var(--accent); }
 td a, .card h2 a { color: var(--accent); text-decoration: none; }
 td a:hover { text-decoration: underline; }
+tr.muted td { color: var(--muted); }
 tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 th.grp { text-align: center; border-bottom: 1px solid var(--axis); color: var(--ink); }
 th.sep, td.sep { border-left: 1px solid var(--grid); }
@@ -351,6 +363,7 @@ th.sep, td.sep { border-left: 1px solid var(--grid); }
   table.stack .namecell, table.stack .lbname { min-width: 0; }
   table.stack td.n, table.stack th.n { white-space: normal; }
   .fgrid, .bdgrid { grid-template-columns: minmax(0, 1fr); }
+  .fresh button { min-height: 30px; }
   .details-table { overflow-x: visible; }
 }
 @media (prefers-reduced-motion: reduce) { .shell, .side, .scrim { transition: none; } .btn-refresh:disabled svg { animation: none; } }
@@ -390,7 +403,10 @@ th.sep, td.sep { border-left: 1px solid var(--grid); }
       <button class="signout" id="signout" type="button" hidden>Sign out</button>
       <div class="period-wrap"><div class="seg" role="group" aria-label="Period" id="period"></div></div>
     </header>
+    <div class="fresh" id="fresh" role="group" aria-label="How fresh each source is"></div>
+    <div class="freshnote" id="freshnote" aria-live="polite"></div>
     <div class="periodnote" id="periodnote"></div>
+    <div class="todayline" id="todayline"></div>
     <div class="loaderr" id="loaderr" role="alert"></div>
     <div id="demo"></div>
     <div class="subnav-wrap" id="subnavwrap" hidden><div class="seg" role="group" id="subnav"></div></div>
@@ -412,7 +428,7 @@ th.sep, td.sep { border-left: 1px solid var(--grid); }
     <div class="card"><h2>Where first-time downloads come from</h2><div class="sub">Apple's source types. “Web referrer” = a link on a website (e.g. Reddit, YouTube description).</div><div id="c-sources"></div></div>
   </div>
   <div class="grid two" style="margin-top:14px">
-    <div class="card"><h2>Product page views per day</h2><div class="sub">People who opened the app's page in the App Store (Analytics report).</div><div id="c-pageviews"></div></div>
+    <div class="card"><h2>Product page views per day</h2><div class="sub">How often the app's page in the App Store was opened (Analytics report). One person can open it several times.</div><div id="c-pageviews"></div></div>
     <div class="card"><h2>Active devices per day</h2><div class="sub">Devices that opened the app (Analytics report App Sessions; Apple only counts devices whose owners share analytics). Apple's API has no retention report: day 1/7/30 comes from AppsFlyer events on the AppsFlyer tab.</div><div id="c-devices"></div></div>
   </div>
   <div class="grid two" style="margin-top:14px">
@@ -448,10 +464,10 @@ th.sep, td.sep { border-left: 1px solid var(--grid); }
     <div class="card"><h2>Installs: organic vs from ads</h2><div class="sub">Per install day. “Organic” = AppsFlyer could not tie the install to an ad or link. Needs app version 1.6.1 with the AppsFlyer SDK.</div><div id="c-af-installs"></div></div>
     <div class="card"><h2>Funnel: install → paid</h2><div class="sub">Counted from the app's own events, by install day, each event once per device. Trial and paid come from the store events AppsFlyer receives.</div><div id="c-af-funnel"></div></div>
   </div>
-  <div class="card" style="margin-top:14px"><h2>By media source and campaign</h2><div class="sub">Cost per first lock = cost ÷ <code>sg_first_block_created</code>, the event the campaigns optimise for. Cost only fills when the ad network's cost data is connected in AppsFlyer. Money in AppsFlyer's report currency (CHF for this account).</div><div id="c-af-sources"></div></div>
+  <div class="card" style="margin-top:14px"><h2>By media source and campaign</h2><div class="sub">Cost per first lock = cost ÷ <code>sg_first_block_created</code>, the event the campaigns optimise for. Cost only fills when the ad network's cost data is connected in AppsFlyer. <span id="c-af-cur"></span></div><div id="c-af-sources"></div></div>
   <div class="grid two" style="margin-top:14px">
     <div class="card"><h2>Came back later (event-based)</h2><div class="sub">Share of installs that fired the “active on day N” events. These events only fire when the app is opened, so people who never come back are invisible: read these as a lower bound, not as true retention.</div><div id="c-af-retention"></div></div>
-    <div class="card"><h2>SKAdNetwork (Apple's privacy-safe installs)</h2><div class="sub">Installs Apple reports without a device id, mostly for people who declined tracking.</div><div id="c-af-skan"></div></div>
+    <div class="card"><h2>SKAdNetwork (Apple's privacy-safe installs)</h2><div class="sub">Installs Apple reports without a device id, mostly for people who declined tracking. They overlap with the AppsFlyer installs above (the same person can be in both), so never add the two together.</div><div id="c-af-skan"></div></div>
   </div>
   </div>
   </main>
@@ -474,8 +490,12 @@ function s(tag, attrs) { const el = document.createElementNS(NS, tag); for (cons
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
+/** Every timestamp on the page goes through here: shown in the reader's own time zone. Older files have no offset; the runner that wrote them was on UTC. */
+const parseWhen = (iso) => { const v = String(iso || ""); return new Date(HOSTED && /T\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(v) ? v + "Z" : v); };
+const fmtWhen = (iso) => { const d = parseWhen(iso); return isNaN(d) ? "–" : d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+const fmtDate = (iso) => { const d = parseWhen(iso); return isNaN(d) ? "–" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const fmtInt = (v) => v == null ? "–" : Math.round(v).toLocaleString("en-US");
-const fmtChf = (v) => v == null ? "–" : "CHF " + (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
+const fmtChf = (v) => v == null ? "–" : "CHF\u00a0" + (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fmtDay = (d) => { const [y, m, dd] = d.split("-"); return `${+dd} ${MONTHS[+m - 1]}`; };
 const fmtDayY = (d) => d ? fmtDay(d) + " " + d.slice(0, 4) : "–";
@@ -523,53 +543,82 @@ function missingText(kind) {
 }
 
 // MARK: KPI tiles
-function delta(cur, prev, money) {
+/** opts.money: CHF. opts.bad: more is worse (red when it goes up). opts.days: compared days when the newest ones are not reported yet. */
+function delta(cur, prev, opts) {
   if (prev == null || cur == null) return null;
-  const d = cur - prev;
-  const word = `vs previous ${PERIOD_LABEL[PERIOD]} (${money ? fmtChf(prev) : fmtInt(prev)})`;
-  if (Math.abs(d) < 0.005) return h("span", {}, "same as previous " + PERIOD_LABEL[PERIOD]);
+  const o = opts || {}; const f = o.money ? fmtChf : fmtInt; const d = cur - prev;
+  const before = o.days ? `the same ${o.days} days of the previous ${PERIOD_LABEL[PERIOD]}` : "previous " + PERIOD_LABEL[PERIOD];
+  if (Math.abs(d) < 0.005) return h("span", {}, "no change from " + (o.days ? before : "the " + before));
   const up = d > 0;
-  return h("span", {}, h("span", { class: up ? "up" : "down" }, (up ? "▲ +" : "▼ −") + (money ? fmtChf(Math.abs(d)) : fmtInt(Math.abs(d)))), " ", word);
+  return h("span", {}, h("span", { class: up !== !!o.bad ? "up" : "down" }, (up ? "▲ +" : "▼ −") + f(Math.abs(d))), " ", `vs ${before} (${f(prev)})`);
 }
+/** One value of a summary; older files keep some only in `sums`. */
+const sumVal = (o, k) => !o ? null : o[k] !== undefined ? o[k] : (o.sums || {})[k];
+/** Change against the previous period, or null when the two sides may not be compared. */
+function change(k, opts) {
+  const P = DATA.summaries[PERIOD]; if (!P || !P.prev || (P.compare && !P.compare[k])) return null;
+  const n = (P.known || {})[k]; const win = dayCount(P.start, P.end);
+  return delta(sumVal(P.cur, k), sumVal(P.prev, k), Object.assign({ days: n && n < win ? n : null }, opts));
+}
+const dayCount = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+/** First and last day a report covers: coverage from the file, for AppsFlyer also from its own `covers`. */
+function coverOf(src) { const c = (DATA.coverage || {})[src]; if (c && c[0]) return c; const a = src === "appsflyer" && (DATA.appsflyer || {}).covers; return a && a[0] ? a : null; }
+/** "since 26 Nov" / "to 22 Dec" when the source covers less than the period, else null. */
+function coverText(src, start, end) {
+  const c = coverOf(src); if (!c || !start) return null;
+  if (c[0] > end || (c[1] && c[1] < start)) return null;
+  const a = c[0] > start ? "since " + fmtDay(c[0]) : "", b = c[1] && c[1] < end ? "to " + fmtDay(c[1]) : "";
+  return a || b ? (a && b ? `${fmtDay(c[0])} to ${fmtDay(c[1])} only` : b ? "reported " + b : a) : null;
+}
+const joinSub = (...x) => x.filter(Boolean).join(" · ") || null;
+/** More in a step than in its base: the two are counted separately, so a percentage above 100 would mislead. Counts plus the reason instead. */
+const over = (r) => !!r && r.num != null && !!r.den && r.num > r.den;
+const overText = (r) => `${fmtInt(r.num)} against ${fmtInt(r.den)} (counted separately, so it can be more)`;
 function rateText(r) {
-  if (!r || !r.den) return null;
+  if (!r || !r.den || r.num == null) return null;
+  if (over(r)) return `${fmtInt(r.num)} of ${fmtInt(r.den)}`;
   return r.pct != null ? `${r.pct}%` : `${fmtInt(r.num)} of ${fmtInt(r.den)}`;
 }
 function tile(label, value, opts) {
-  const na = value == null;
+  const na = value == null || value === "–";
   return h("div", { class: "card tile", title: opts.cap },
     h("div", { class: "label" }, label),
     h("div", { class: "value" + (na ? " na" : "") }, na ? (opts.naText || "–") : value),
-    opts.delta ? h("div", { class: "delta" }, opts.delta) : opts.sub ? h("div", { class: "delta" }, opts.sub) : null,
+    opts.delta ? h("div", { class: "delta" }, opts.delta) : null,
+    opts.sub ? h("div", { class: "delta" }, opts.sub) : null,
     h("div", { class: "cap" }, na && opts.why ? opts.why : opts.cap));
 }
 function renderKpis() {
   const P = DATA.summaries[PERIOD]; const box = $("#kpis"); box.replaceChildren();
   if (!P) return;
-  const c = P.cur, p = P.prev; const sOk = salesOk(), aOk = analyticsOk();
+  const c = P.cur; const sOk = salesOk(), aOk = analyticsOk();
   const subsKnown = sOk && DATA.daily.some((r) => r.paid_subs != null);
   const ratings = (DATA.reviews || {}).ratings || {};
+  const sSince = coverText("sales", P.start, P.end), aSince = coverText("engagement", P.start, P.end);
+  const eSince = coverText(coverOf("sub_event") ? "sub_event" : "sales", P.start, P.end), dSince = coverText(coverOf("downloads") ? "downloads" : "engagement", P.start, P.end);
+  const t2p = c.trial_to_paid || {}, running = c.trials_running; const p2d = c.pv_to_dl || {};
   box.append(
-    tile("First-time downloads", sOk ? fmtInt(c.first) : null, { delta: sOk && delta(c.first, p && p.first), why: missingText("sales"),
+    tile("First-time downloads", sOk ? fmtInt(c.first) : null, { delta: sOk && change("first"), sub: sSince, why: missingText("sales"),
       cap: "People who got the app for the first time. Redownloads and updates not counted." }),
-    tile("Proceeds (approx.)", sOk ? fmtChf(c.proceeds) : null, { delta: sOk && delta(c.proceeds, p && p.proceeds, true), why: missingText("sales"),
+    tile("Proceeds (approx.)", sOk ? fmtChf(c.proceeds) : null, { delta: sOk && change("proceeds", { money: true }), sub: sSince, why: missingText("sales"),
       cap: "Your share after Apple's commission and taxes, in CHF at fixed rates." }),
     tile("Active paid subscribers", subsKnown && c.paid_subs != null ? fmtInt(c.paid_subs) : null, { sub: c.paid_subs_date ? "on " + fmtDayY(c.paid_subs_date) : null,
       why: sOk ? "No subscription snapshot in this period yet." : missingText("sales"), cap: "Paying monthly + yearly subscribers on the latest reported day. Lifetime buyers are not counted here." }),
-    tile("Trials started", sOk ? fmtInt(c.trial_start) : null, { delta: sOk && delta(c.trial_start, p && p.trial_start), why: missingText("sales"),
+    tile("Trials started", sOk ? fmtInt(c.trial_start) : null, { delta: sOk && change("trial_start"), sub: eSince, why: missingText("sales"),
       cap: "Free 1-week trials that started in this period." }),
-    tile("Renewals", sOk ? fmtInt(c.renew) : null, { delta: sOk && delta(c.renew, p && p.renew), why: missingText("sales"),
+    tile("Renewals", sOk ? fmtInt(sumVal(c, "renew")) : null, { delta: sOk && change("renew"), sub: eSince, why: missingText("sales"),
       cap: "Paid subscriptions that renewed in this period." }),
-    tile("Subscriptions ended", sOk ? fmtInt(c.cancel) : null, { delta: sOk && delta(c.cancel, p && p.cancel), why: missingText("sales"),
+    tile("Subscriptions ended", sOk ? fmtInt(sumVal(c, "cancel")) : null, { delta: sOk && change("cancel", { bad: true }), sub: eSince, why: missingText("sales"),
       cap: "Subscriptions cancelled or expired in this period (Apple's subscription events)." }),
-    tile("Trial → paid", sOk && c.trial_to_paid.den ? rateText(c.trial_to_paid) : null, { naText: sOk ? "no trials yet" : "–",
-      sub: sOk && c.trial_to_paid.den ? `${fmtInt(c.trial_to_paid.num)} paid of ${fmtInt(c.trial_to_paid.den)} trials` : null, why: sOk ? "Shown once trials exist." : missingText("sales"),
-      cap: "Trials that turned into a paid subscription, out of trials started in this period. Percent only from 10 trials." }),
-    tile("Impressions", aOk ? fmtInt(c.impressions) : null, { delta: aOk && delta(c.impressions, p && p.impressions), why: missingText("analytics"),
+    tile("Trial → paid", sOk && t2p.den ? rateText(t2p) : null, { naText: !sOk ? "–" : running ? "too early" : "no trials yet",
+      sub: sOk ? joinSub(t2p.den ? `${fmtInt(t2p.num)} paid of ${fmtInt(t2p.den)} trials` : "", running ? `${fmtInt(running)} ${running === 1 ? "trial" : "trials"} still running` : "") : null,
+      why: !sOk ? missingText("sales") : running ? "No trial is old enough to have become paid yet." : "Shown once trials exist.",
+      cap: (running == null ? "Trials that turned into a paid subscription, out of trials started in this period." : "Trials that turned into a paid subscription, out of trials old enough to have done so. Running trials are left out.") + " Percent only from 10 trials." }),
+    tile("Impressions", aOk ? fmtInt(c.impressions) : null, { delta: aOk && change("impressions"), sub: aSince, why: missingText("analytics"),
       cap: "How often the app was shown in the App Store (search results, Today tab, etc.)." }),
-    tile("Page view → download", aOk && c.pv_to_dl.den ? rateText(c.pv_to_dl) : null, { naText: aOk ? "no page views" : "–",
-      sub: aOk && c.pv_to_dl.den ? `${fmtInt(c.pv_to_dl.num)} downloads from ${fmtInt(c.pv_to_dl.den)} page views` : null, why: missingText("analytics"),
-      cap: "First-time downloads per product page view. Percent only from 20 page views." }),
+    tile("Page view → download", aOk && p2d.den ? rateText(p2d) : null, { naText: aOk && p2d.den === 0 ? "no page views" : "–",
+      sub: aOk && p2d.den ? joinSub(`${fmtInt(p2d.num)} downloads, ${fmtInt(p2d.den)} page views`, dSince) : null, why: missingText("analytics"),
+      cap: "First-time downloads per product page view. Percent only from 20 page views. People can also download from search without opening the page." }),
     tile("Average rating", ratings.count ? ratings.average.toFixed(1) + " ★" : null, { naText: (DATA.reviews || {}).ratings ? "no ratings yet" : "–",
       sub: ratings.count ? `${fmtInt(ratings.count)} ratings` : null, why: "Nobody has rated the app yet in the storefronts checked.",
       cap: "Star ratings from the public App Store, all checked storefronts together." }),
@@ -603,7 +652,17 @@ function eventsByDay(rows) {
   }
   return m;
 }
-const BAND_COLORS = ["var(--c-rose)", "var(--c-sky)", "var(--c-plum)", "var(--c-other)"];
+const BAND_COLORS = ["var(--c-rose)", "var(--c-sky)", "var(--c-brass)", "var(--c-indigo)", "var(--c-other)"];   // never plum or teal: those are organic and paid
+/** Every Meta campaign with its real run (not cut to the period) and one colour that stays the same in every period. */
+function campaignRuns() {
+  const M = DATA.meta_ads || {}; const m = new Map();
+  for (const p of Object.values(M.periods || {})) for (const f of p.funnels || []) {
+    const o = m.get(f.id); m.set(f.id, { id: f.id, label: f.name, from: o && o.from < f.start ? o.from : f.start, to: o && o.to > f.end ? o.to : f.end });
+  }
+  if (!DEMO) for (const c of ((DATA.appsflyer || {}).attribution || {}).campaigns || []) if (m.has(c.id) && c.start && c.end) Object.assign(m.get(c.id), { from: c.start, to: c.end });
+  return [...m.values()].sort((a, b) => (a.id < b.id ? -1 : 1)).map((c, i) => Object.assign(c, { color: BAND_COLORS[i % BAND_COLORS.length] }));
+}
+const tickText = (t, money) => money && t >= 1000 ? +(t / 1000).toFixed(2) + "K" : Number.isInteger(t) ? fmtInt(t) : String(+t.toFixed(2));
 /** bands: [{from, to, label}] (day strings). Returns {lanes, items: [{..., i0, i1, lane, color}]}: index range in rows, one lane per overlap. */
 function layoutBands(rows, bands) {
   const items = []; const laneEnd = [];
@@ -611,10 +670,11 @@ function layoutBands(rows, bands) {
     const i0 = rows.findIndex((r) => r.d >= b.from); let i1 = -1; rows.forEach((r, i) => { if (r.d <= b.to) i1 = i; });
     if (i0 < 0 || i1 < i0) return;
     let lane = laneEnd.findIndex((e) => e < i0); if (lane < 0) lane = laneEnd.length; laneEnd[lane] = i1;
-    items.push(Object.assign({}, b, { i0, i1, lane, color: BAND_COLORS[n % BAND_COLORS.length] }));
+    items.push(Object.assign({}, b, { i0, i1, lane, color: b.color || BAND_COLORS[n % BAND_COLORS.length] }));
   });
   return { lanes: laneEnd.length, items };
 }
+columnChart.n = 0;
 function columnChart(host, rows, series, opts) {
   host.replaceChildren();
   const known = rows.filter((r) => series.some((sr) => r[sr.key] != null));
@@ -637,7 +697,17 @@ function columnChart(host, rows, series, opts) {
   for (const t of ticks) {
     svg.append(s("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), stroke: t === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
     const tx = s("text", { x: L - 6, y: y(t) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--pencil)", "font-variant-numeric": "tabular-nums" });
-    tx.textContent = opts.money ? (t >= 1000 ? Math.round(t / 1000) + "K" : (Number.isInteger(t) ? t : t.toFixed(1))) : fmtInt(t); svg.append(tx);
+    tx.textContent = tickText(t, opts.money); svg.append(tx);
+  }
+  // days without data: a quiet hatch, so a gap never reads as a zero
+  const isGap = (r) => series.every((sr) => r[sr.key] == null); const gaps = rows.filter(isGap).length;
+  if (gaps) {
+    const id = "hatch" + (++columnChart.n), pat = s("pattern", { id, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    pat.append(s("line", { x1: 0, x2: 0, y1: 0, y2: 6, stroke: "var(--axis)", "stroke-width": 1.2 })); svg.append(pat);
+    for (let i = 0; i < rows.length; i++) {
+      if (!isGap(rows[i])) continue; let j = i; while (j + 1 < rows.length && isGap(rows[j + 1])) j++;
+      svg.append(s("rect", { x: L + band * i, y: T, width: band * (j - i + 1), height: ph, fill: `url(#${id})`, opacity: 0.45 })); i = j;
+    }
   }
   for (const b of bands.items) {
     const r = s("rect", { x: L + band * b.i0 + 1, y: T + ph + 7 + b.lane * 9, width: Math.max(3, band * (b.i1 - b.i0 + 1) - 2), height: 6, rx: 3, fill: b.color, opacity: 0.9 });
@@ -676,7 +746,7 @@ function columnChart(host, rows, series, opts) {
     cur = i; const r = rows[i]; const cx = L + band * (i + 0.5);
     cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("opacity", 0.5);
     tip.replaceChildren(h("div", { class: "muted", style: "margin-bottom:4px" }, fmtDayY(r.d)));
-    for (const sr of series.slice().reverse()) tip.append(h("div", { class: "row" }, h("span", {}, h("span", { class: "key", style: `background:${sr.color}` }), sr.label), h("strong", {}, r[sr.key] == null ? "not reported yet" : (opts.money ? fmtChf(r[sr.key]) : fmtInt(r[sr.key])))));
+    for (const sr of series.slice().reverse()) tip.append(h("div", { class: "row" }, h("span", {}, h("span", { class: "key", style: `background:${sr.color}` }), sr.label), h("strong", {}, r[sr.key] == null ? "no data" : (opts.money ? fmtChf(r[sr.key]) : fmtInt(r[sr.key])))));
     for (const b of bands.items) if (i >= b.i0 && i <= b.i1) tip.append(h("div", { style: "margin-top:6px" }, h("span", { class: "band", style: `display:inline-block;width:16px;height:6px;border-radius:3px;margin-right:6px;background:${b.color}` }), b.label));
     if (evs.has(r.d)) for (const e of evs.get(r.d).list) tip.append(h("div", { style: "margin-top:6px" }, h("span", { class: "ev" }, evs.get(r.d).n), e.label));
     tip.style.display = "block";
@@ -691,9 +761,14 @@ function columnChart(host, rows, series, opts) {
   if (series.length > 1) wrap.append(h("div", { class: "legend" }, series.map((sr) => h("span", {}, h("i", { style: `background:${sr.color}` }), sr.label))));
   if (bands.items.length) wrap.append(h("div", { class: "legend" }, bands.items.map((b) => h("span", {}, h("i", { class: "band", style: `background:${b.color}` }), `${b.label} (${fmtDay(b.from)} to ${fmtDay(b.to)})`))));
   if (evs.size && opts.eventLegend !== false) wrap.append(h("div", { class: "legend" }, [...evs.entries()].map(([d, v]) => h("span", {}, h("span", { class: "ev" }, v.n), `${fmtDay(d)}: ${v.list.map((e) => e.label).join("; ")}`))));
-  wrap.append(h("div", { class: "small muted", style: "margin-top:4px" }, `Total in period: ${opts.money ? fmtChf(total) : fmtInt(total)}` + (opts.note ? ". " + opts.note : "")));
+  const fv = opts.money ? fmtChf : fmtInt; let sumLine = (gaps ? `Total of the ${known.length} days with data: ` : "Total in period: ") + fv(total);
+  if (opts.average) {   // the same device counts again every day: a sum over days would mean nothing
+    const k = series[0].key; const peak = known.reduce((a, r) => (r[k] > a[k] ? r : a)); const avg = total / known.length;
+    sumLine = `Average per day: ${avg < 10 ? +avg.toFixed(1) : fmtInt(avg)} · peak: ${fv(peak[k])} on ${fmtDay(peak.d)}` + (gaps ? ` · ${known.length} days with data` : "");
+  }
+  wrap.append(h("div", { class: "small muted", style: "margin-top:4px" }, sumLine + (gaps ? ". Hatched: no data for these days, not zero" : "") + (opts.note ? ". " + opts.note : "")));
   const tb = h("table", {}, h("tr", {}, h("th", {}, "Day"), series.map((sr) => h("th", { class: "n" }, sr.label))),
-    known.slice().reverse().map((r) => h("tr", {}, h("td", {}, fmtDayY(r.d)), series.map((sr) => h("td", { class: "n" }, opts.money ? fmtChf(r[sr.key] || 0) : fmtInt(r[sr.key] || 0))))));
+    known.slice().reverse().map((r) => h("tr", {}, h("td", {}, fmtDayY(r.d)), series.map((sr) => h("td", { class: "n" }, fv(r[sr.key]))))));
   wrap.append(h("details", {}, h("summary", {}, "Show as table"), h("div", { class: "scroll" }, tb)));
 }
 
@@ -714,8 +789,8 @@ function table(cols, rows, empty, cap) {
   return capped(rows, cap === undefined ? rowCap() : cap, (rows) => tableRaw(cols, rows));
 }
 function tableRaw(cols, rows) {
-  return h("div", { class: "scroll" }, h("table", {}, h("tr", {}, cols.map((c) => h("th", { class: c.n ? "n" : null }, c.label))),
-    rows.map((r) => h("tr", {}, cols.map((c) => h("td", { class: c.n ? "n" : null }, c.f(r)))))));
+  return h("div", { class: "scroll" }, h("table", { class: cols.length > 6 ? "compact" : null }, h("tr", {}, cols.map((c) => h("th", { class: c.n ? "n" : null }, c.label))),
+    rows.map((r) => h("tr", { class: r.total ? "total" : r.hidden ? "muted" : null }, cols.map((c) => h("td", { class: c.n ? "n" : null }, c.f(r)))))));
 }
 function renderCharts() {
   const rows = periodRows(); const T = DATA.tables[PERIOD] || {};
@@ -726,7 +801,7 @@ function renderCharts() {
   columnChart($("#c-subs"), rows, ser("trial_start", "trial_to_paid", "renew", "cancel"),
     { label: "Trials and subscriptions per day", empty: missingText("sales") });
   columnChart($("#c-pageviews"), rows, ser("page_views"), { label: "Product page views per day", height: 170, empty: missingText("analytics") });
-  columnChart($("#c-devices"), rows, ser("devices"), { label: "Active devices per day", height: 170, empty: analyticsOk() ? "Apple has not reported any App Sessions yet. They appear once enough users share analytics with developers." : missingText("analytics") });
+  columnChart($("#c-devices"), rows, ser("devices"), { label: "Active devices per day", height: 170, average: true, empty: analyticsOk() ? "Apple has not reported any App Sessions yet. They appear once enough users share analytics with developers." : missingText("analytics") });
   const subTable = T.sub_events || [];
   if (subTable.length) $("#c-subs").append(h("details", {}, h("summary", {}, "All subscription events in this period"), table([{ label: "Event (Apple's name)", f: (r) => r.event }, { label: "Count", n: 1, f: (r) => fmtInt(r.n) }], subTable, "")));
   renderFunnel(); renderSources(T); renderCampaigns(T); renderCountries(T); renderOffers(); renderImpact(); renderReviews(); renderVersions();
@@ -736,17 +811,20 @@ function renderFunnel() {
   const c = DATA.summaries[PERIOD].cur;
   if (!analyticsOk()) return host.append(h("div", { class: "empty" }, missingText("analytics")));
   const steps = [["Impressions", c.impressions, "var(--f1)"], ["Product page views", c.page_views, "var(--f2)"], ["First-time downloads", c.a_first, "var(--f4)"]];
-  const max = Math.max(1, ...steps.map((x) => x[1]));
+  // Only search and browse have impressions; page views from links and other apps would inflate this rate.
+  const src = ((DATA.tables[PERIOD] || {}).sources || []).filter((r) => /^App Store (search|browse)$/i.test(r.source || ""));
+  const store2 = DATA.coverage ? c.imp_to_pv : src.length ? { num: src.reduce((a, r) => a + (r.page_views || 0), 0), den: c.impressions } : null;
+  const max = Math.max(1, ...steps.map((x) => x[1] || 0));
   const f = h("div", { class: "funnel" });
+  const conv = (q, minBase, tail) => !q || q.num == null || !q.den ? "↓ –" : over(q) ? "↓ " + overText(q) : q.den >= minBase ? `↓ ${(100 * q.num / q.den).toFixed(1)}% (${fmtInt(q.num)} of ${fmtInt(q.den)}${tail})` : `↓ ${fmtInt(q.num)} of ${fmtInt(q.den)} (too few for a percentage${tail})`;
   steps.forEach(([lbl, v, col], i) => {
     f.append(h("div", { class: "step" }, h("div", { class: "hbar", style: "grid-template-columns: 1fr 70px" }, h("span", {}, lbl), h("span", { class: "n", style: "text-align:right;font-variant-numeric:tabular-nums" }, fmtInt(v)))),
-      h("div", { class: "bar", style: `width:${(v / max) * 100}%;background:${col}` }));
-    if (i < steps.length - 1) {
-      const nx = steps[i + 1][1]; const minBase = i === 0 ? 50 : 20;
-      f.append(h("div", { class: "conv" }, v ? (v >= minBase ? `↓ ${(100 * nx / v).toFixed(1)}% continue (${fmtInt(nx)} of ${fmtInt(v)})` : `↓ ${fmtInt(nx)} of ${fmtInt(v)} (too few for a percentage)`) : "↓ –"));
-    }
+      h("div", { class: "bar" + (v == null ? " none" : ""), style: `width:${((v || 0) / max) * 100}%;background:${col}` }));
+    if (i === 0) f.append(h("div", { class: "conv" }, conv(store2, 50, "; search and browse only")));
+    if (i === 1) f.append(h("div", { class: "conv" }, conv(DATA.coverage ? c.pv_to_dl : { num: c.a_first, den: c.page_views }, 20, "")));
   });
-  host.append(f, h("div", { class: "small muted", style: "margin-top:8px" }, "Counts are events (one person can see the app several times). Downloads here come from the Analytics report and can differ slightly from the Sales report."));
+  const P = DATA.summaries[PERIOD]; const since = coverText("engagement", P.start, P.end);
+  host.append(f, h("div", { class: "small muted", style: "margin-top:8px" }, (since ? "Analytics data " + since + ". " : "") + "Counts are events (one person can see the app several times). Downloads here can differ by a few from the Sales report: the two reports start and end their days at different times."));
   host.append(h("details", {}, h("summary", {}, "Show as table"), table([{ label: "Step", f: (r) => r[0] }, { label: "Count", n: 1, f: (r) => fmtInt(r[1]) }], steps, "")));
 }
 function hbars(rows, labelF, valF) {
@@ -768,13 +846,14 @@ function renderCampaigns(T) {
     table([{ label: "Campaign token (ct)", f: (r) => r.campaign }, { label: "First-time downloads", n: 1, f: (r) => fmtInt(r.downloads) }], T.campaigns || [],
       "No downloads through campaign links in this period. Create a link in App Store Connect › Apps › ScreenGuard › Analytics › Acquisition › Campaigns (or add ?ct=youtube&pt=YOUR_PROVIDER_ID to the App Store link). Apple hides very small numbers in this report for privacy."),
     h("h2", { style: "font-size:13px;margin-top:12px" }, "Referring websites and apps"),
-    table([{ label: "Referrer", f: (r) => r.referrer }, { label: "First-time downloads", n: 1, f: (r) => fmtInt(r.downloads) }], T.referrers || [], "No referrer data in this period."));
+    table([{ label: "Referrer", f: (r) => r.referrer || r.name }, { label: "First-time downloads", n: 1, f: (r) => fmtInt(r.downloads) }], T.referrers || [], "No referrer data in this period."));
 }
 function renderCountries(T) {
   const host = $("#c-countries"); host.replaceChildren();
   if (!salesOk()) return host.append(h("div", { class: "empty" }, missingText("sales")));
-  host.append(table([{ label: "Country", f: (r) => country(r.country) }, { label: "First-time", n: 1, f: (r) => fmtInt(r.first) }, { label: "Redownloads", n: 1, f: (r) => fmtInt(r.redownload) }, { label: "Purchases", n: 1, f: (r) => fmtInt(r.iap) }, { label: "Proceeds", n: 1, f: (r) => fmtChf(r.proceeds) }],
-    (T.countries || []).filter((r) => r.first || r.redownload || r.iap || r.proceeds), "No downloads in this period."));
+  const rows = T.countries || []; const bought = (r) => r.purchases !== undefined ? r.purchases : r.iap;
+  host.append(table([{ label: "Country", f: (r) => country(r.country) }, { label: "First-time", n: 1, f: (r) => fmtInt(r.first) }, { label: "Redownloads", n: 1, f: (r) => fmtInt(r.redownload) }, { label: "Purchases", n: 1, f: (r) => fmtInt(bought(r)) }, ...(rows.some((r) => r.trials != null) ? [{ label: "Trials", n: 1, f: (r) => fmtInt(r.trials) }] : []), { label: "Proceeds", n: 1, f: (r) => fmtChf(r.proceeds) }],
+    rows.filter((r) => r.first || r.redownload || bought(r) || r.trials || r.proceeds), "No downloads in this period."));
 }
 function renderOffers() {
   const host = $("#c-offers"); host.replaceChildren();
@@ -792,7 +871,7 @@ function renderOffers() {
   ], rows, ""));
   host.append(h("div", { class: "small muted", style: "margin-top:6px" }, "All time. “Paying after” = subscriptions that moved from the code's offer to the normal price." + (salesOk() ? "" : " Redemption numbers need the vendor number.")));
 }
-function sumKey(o, k) { return o ? o[k] : 0; }
+function sumKey(o, k) { return o ? o[k] : null; }
 function renderImpact() {
   const host = $("#c-impact"); host.replaceChildren();
   const rows = DATA.impact || [];
@@ -801,8 +880,9 @@ function renderImpact() {
   const cell = (r, k, ok, money) => {
     if (!ok) return "–";
     const f = money ? fmtChf : fmtInt; const kb = (r.before_known || {})[k] || 0, ka = (r.after_known || {})[k] || 0;
-    const b = kb ? f(sumKey(r.before, k)) : "–";
-    if (!ka) return `${b} → not reported yet`;
+    const b = kb ? f(sumKey(r.before, k)) + (kb < r.window ? ` (${kb} of ${r.window} days)` : "") : "–";
+    if (!kb && !ka) return "–";
+    if (!ka) return `${b} → ${r.complete ? "–" : "not reported yet"}`;
     return `${b} → ${f(sumKey(r.after, k))}` + (ka < r.window ? ` (${ka} of ${r.window} days)` : "");
   };
   host.append(table([
@@ -828,15 +908,16 @@ function renderReviews() {
   if (rt.count) host.append(table([{ label: "Storefront", f: (r) => country(r[0]) }, { label: "Ratings", n: 1, f: (r) => fmtInt(r[1].count) }, { label: "Average", n: 1, f: (r) => r[1].average.toFixed(1) }], Object.entries(rt.by_country), ""));
   const list = R.reviews || [];
   if (!list.length && R.written_total != null) host.append(h("div", { class: "empty", style: "margin-top:10px" }, "No written reviews yet. Asking happy users in the app (SKStoreReviewController) is the usual way to get the first ones."));
-  for (const r of list.slice(0, 8)) host.append(h("div", { class: "review" }, h("div", {}, h("span", { class: "stars", "aria-label": `${r.rating} of 5 stars` }, stars(r.rating)), " ", h("b", {}, r.title || ""), h("span", { class: "muted small" }, ` · ${r.reviewerNickname || ""} · ${country(r.territory) || ""} · ${(r.createdDate || "").slice(0, 10)}`)), h("div", { class: "small" }, r.body || "")));
+  for (const r of list.slice(0, 8)) host.append(h("div", { class: "review" }, h("div", {}, h("span", { class: "stars", "aria-label": `${r.rating} of 5 stars` }, stars(r.rating)), " ", h("b", {}, r.title || ""), h("span", { class: "muted small" }, ` · ${r.reviewerNickname || ""} · ${country(r.territory) || ""} · ${r.createdDate ? fmtDate(r.createdDate) : ""}`)), h("div", { class: "small" }, r.body || "")));
 }
 const STATE_WORDS = { READY_FOR_SALE: "Live on the App Store", DEVELOPER_REJECTED: "Pulled back by you (Developer Rejected)", WAITING_FOR_REVIEW: "Waiting for review", IN_REVIEW: "In review", PENDING_DEVELOPER_RELEASE: "Approved, waiting for you to release", PREPARE_FOR_SUBMISSION: "Being prepared", REJECTED: "Rejected by App Review", REPLACED_WITH_NEW_VERSION: "Replaced by a newer version", PROCESSING_FOR_DISTRIBUTION: "Processing" };
 function renderVersions() {
   const host = $("#c-versions"); host.replaceChildren();
   const A = DATA.app || {};
   if (!A.versions) return host.append(h("div", { class: "empty" }, "Press Refresh."));
+  const live = A.live_version || (A.versions.find((v) => v.state === "READY_FOR_SALE") || {}).version;   // Apple keeps the state on every old version
   host.append(h("div", { class: "sub" }, `Live now: ${A.live_version || "?"} (since ${fmtDayY(A.live_since)}). First released ${fmtDayY(A.release_date)}.`));
-  host.append(table([{ label: "Version", f: (r) => r.version }, { label: "State", f: (r) => STATE_WORDS[r.state] || r.state }, { label: "Created", f: (r) => fmtDayY(r.created) }], A.versions, ""));
+  host.append(table([{ label: "Version", f: (r) => r.version }, { label: "State", f: (r) => r.state === "READY_FOR_SALE" && r.version !== live ? STATE_WORDS.REPLACED_WITH_NEW_VERSION : STATE_WORDS[r.state] || r.state }, { label: "Created", f: (r) => fmtDayY(r.created) }], A.versions, ""));
 }
 
 // MARK: AppsFlyer
@@ -844,9 +925,12 @@ function renderVersions() {
 function countOf(n, base) {
   if (n == null) return "–";
   if (!base) return fmtInt(n);
+  if (n > base) return `${fmtInt(n)} of ${fmtInt(base)} (counted separately)`;
   return base >= 10 ? `${fmtInt(n)} (${Math.round(100 * n / base)}%)` : `${fmtInt(n)} of ${fmtInt(base)}`;
 }
 const perUnit = (cost, n) => n != null && n < MIN_RESULTS && cost ? costCell(null, n) : cost && n ? fmtUsd(cost / n) : "–";
+const isOrganic = (r) => r.organic === true || /^organic$/i.test(r.source || "");
+const afCur = (A) => A.currency || "CHF";
 function renderAfChannels(A, S) {
   const host = $("#c-af-channels"); host.replaceChildren();
   if (!S || !S.has_data) return host.append(afEmpty(A));
@@ -854,19 +938,21 @@ function renderAfChannels(A, S) {
   const rows = S.sources.map((r) => Object.assign({}, r)).concat([Object.assign({ source: "Total", total: true }, S.total)]);
   const b = (r, x) => r.total ? h("b", {}, x) : x;
   const res = (k) => (r) => b(r, countOf(r[k], r.installs));
-  const cpu = (k) => (r) => b(r, hasCost ? perUnit(r.cost, r[k]) : "–");
+  // Total row: cost per result over paid sources with a known cost only; organic installs would make ads look cheaper than they are.
+  const paidRows = S.sources.filter((r) => !isOrganic(r) && r.cost); const paidSum = (k) => paidRows.reduce((a, r) => a + (r[k] || 0), 0);
+  const cpu = (k) => (r) => !hasCost ? "–" : !r.total ? (isOrganic(r) ? "–" : perUnit(r.cost, r[k])) : !paidRows.length ? "–" : h("span", { title: "Paid sources with a known cost only; organic is left out" }, perUnit(paidSum("cost"), paidSum(k)), paidSum(k) >= MIN_RESULTS ? h("span", { class: "cellsub" }, "paid only") : null);
   host.append(groupedTable([
     { label: "Media source", cols: [{ label: "Source", f: (r) => b(r, r.source) }] },
     { label: "Results (AppsFlyer)", cols: [{ label: "Installs", n: 1, f: (r) => b(r, fmtInt(r.installs)) }, { label: "First locks", n: 1, f: res("sg_first_block_created") },
       { label: "Trials", n: 1, f: res("af_start_trial") }, { label: "Subscriptions", n: 1, f: res("af_subscribe") }] },
-    { label: "Cost (CHF, from AppsFlyer)", cols: [{ label: "Cost", n: 1, f: (r) => b(r, hasCost && r.cost != null ? fmtUsd(r.cost) : "–") }, { label: "Per install", n: 1, f: cpu("installs") },
+    { label: `Cost (${afCur(A)}, from AppsFlyer)`, cols: [{ label: "Cost", n: 1, f: (r) => b(r, hasCost && r.cost != null ? fmtUsd(r.cost) : "–") }, { label: "Per install", n: 1, f: cpu("installs") },
       { label: "Per first lock", n: 1, f: cpu("sg_first_block_created") }, { label: "Per trial", n: 1, f: cpu("af_start_trial") }] },
   ], rows, ""));
   host.querySelector("tr:last-child").classList.add("total");
-  host.append(h("div", { class: "note" }, "Percent is the share of that source's installs, shown from a base of 10, else “3 of 8”. Cost is “–” until the ad network's cost is connected in AppsFlyer; it is in AppsFlyer's report currency (CHF for this account), so for Meta the CHF figures on the Meta tab are the exact ones. Events are counted by install day."));
+  host.append(h("div", { class: "note" }, "Percent is the share of that source's installs, shown from a base of 10, else “3 of 8”. Cost is “–” until the ad network's cost is connected in AppsFlyer; for Meta the figures on the Meta tab are the exact ones. Cost per result in the Total row leaves organic installs out. Events are counted by install day." + (A.excluded_note ? " " + A.excluded_note : "")));
 }
 const fmtUsd = (v) => v == null ? "–" : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
-const fmtPct = (r) => !r || r.num == null ? "–" : r.pct != null ? r.pct + "%" : (r.den ? `${fmtInt(r.num)} of ${fmtInt(r.den)}` : "–");
+const fmtPct = (r) => !r || r.num == null ? "–" : over(r) ? overText(r) : r.pct != null ? r.pct + "%" : (r.den ? `${fmtInt(r.num)} of ${fmtInt(r.den)}` : "–");
 function afEmpty(A) {
   if (!A.connected) return h("div", { class: "empty" }, h("b", {}, "AppsFlyer not connected. "), "Put the API V2 token as the only line into ~/.appstoreconnect/appsflyer_api_token, then press Refresh. Everything else on this page works without it.");
   if (!A.fetched_at) return h("div", { class: "empty" }, "Token found. Press Refresh to pull the AppsFlyer reports.");
@@ -895,51 +981,63 @@ function renderAfAttribution(A) {
   const sel = h("select", { "aria-label": "Campaign", onchange: (ev) => { ATTR_SEL = ev.target.value; renderAfAttribution(A); } },
     rows.map((r) => h("option", { value: r.id, selected: r.id === cur.id ? "" : null }, r.name)));
   host.append(h("h2", { style: "font-size:13px;margin-top:14px" }, "Per day: ", sel),
-    h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Day", "Meta installs", "AppsFlyer installs", "Apple postbacks (SKAN)", "App referrer downloads"].map((x, i) => h("th", { class: i ? "n" : null }, x))),
-      cur.days.map((d) => h("tr", { class: d.after_run ? "muted" : null }, h("td", {}, fmtDayY(d.d) + (d.after_run ? " (after the run)" : "")),
+    capped(cur.days.slice().reverse(), rowCap(), (days) => h("div", { class: "scroll" }, h("table", {}, h("tr", {}, ["Day", "Meta installs", "AppsFlyer installs", "Apple postbacks (SKAN)", "App referrer downloads"].map((x, i) => h("th", { class: i ? "n" : null }, x))),
+      days.map((d) => h("tr", { class: d.after_run ? "muted" : null }, h("td", {}, fmtDayY(d.d) + (d.after_run ? " (after the run)" : "")),
         h("td", { class: "n" }, d.after_run ? "" : dash(d.meta_installs, cur.why.meta_installs)), h("td", { class: "n" }, d.after_run ? "" : dash(d.af_installs, cur.why.af_installs)),
-        h("td", { class: "n" }, dash(d.postbacks, cur.why.postbacks)), h("td", { class: "n" }, dash(d.referrer, d.referrer == null ? "Apple has not reported this day yet" : "")))))));
+        h("td", { class: "n" }, dash(d.postbacks, cur.why.postbacks)), h("td", { class: "n" }, dash(d.referrer, d.referrer == null ? "Apple has not reported this day yet" : ""))))))));
 }
+/** AppsFlyer days: outside the days the report covers a value is unknown (null), never 0. */
+function afDays(S) {
+  const c = coverOf("appsflyer"); if (!c) return S.daily;
+  return S.daily.map((r) => (r.d >= c[0] && (!c[1] || r.d <= c[1]) ? r : Object.assign({}, r, { organic: null, paid: null })));
+}
+/** The same rule for the AppsFlyer series next to an ad network's spend. */
+const withAfGaps = (rows) => { const c = coverOf("appsflyer"); return !c ? rows : rows.map((r) => (r.d >= c[0] && (!c[1] || r.d <= c[1]) ? r : Object.assign({}, r, { af_installs: null }))); };
 function renderAppsFlyer() {
   const A = DATA.appsflyer || {}; const S = (A.periods || {})[PERIOD];
+  $("#c-af-cur").textContent = `Money in ${afCur(A)}, AppsFlyer's report currency.`;
   renderAfAttribution(A);
   const hosts = ["#c-af-installs", "#c-af-funnel", "#c-af-sources", "#c-af-retention"].map((x) => $(x));
   hosts.forEach((x) => x.replaceChildren());
   renderAfChannels(A, S);
   if (!S || !S.has_data) { hosts.forEach((x) => x.append(afEmpty(A))); }
   else {
-    columnChart(hosts[0], S.daily, ser("organic", "paid"), { label: "Installs per day, organic vs from ads", empty: "No installs." });
+    columnChart(hosts[0], afDays(S), ser("organic", "paid"), { label: "Installs per day, organic vs from ads", empty: "No installs." });
     const t = S.total;
     hosts[0].append(h("div", { class: "small muted" }, `Organic ${fmtInt(S.organic.installs)} · from ads and links ${fmtInt(S.non_organic.installs)} · impressions ${S.total.impressions == null ? "–" : fmtInt(S.total.impressions)} · clicks ${S.total.clicks == null ? "–" : fmtInt(S.total.clicks)}`));
     if (!S.has_events) hosts[1].append(h("div", { class: "empty", style: "margin-bottom:8px" }, "The report has no in-app event columns yet: no event has been sent. They appear once users of 1.6.1 finish onboarding."));
     const max = Math.max(1, ...S.funnel.map((x) => x.n || 0)); const cols = FUNNEL_COLORS;
-    const f = h("div", { class: "funnel" });
-    S.funnel.forEach((st, i) => {
+    const draw = (steps) => { const f = h("div", { class: "funnel" }); steps.forEach((st, i) => {
       f.append(h("div", { class: "step" }, h("div", { class: "hbar", style: "grid-template-columns: 1fr 70px" }, h("span", {}, st.step), h("span", { style: "text-align:right;font-variant-numeric:tabular-nums" }, st.n == null ? "–" : fmtInt(st.n)))),
         h("div", { class: "bar" + (st.n == null ? " none" : ""), style: `width:${((st.n || 0) / max) * 100}%;background:${cols[i % cols.length]}` }));
-      if (i) f.append(h("div", { class: "conv" }, st.n == null ? `Not yet possible: installs are younger than ${st.days} day${st.days > 1 ? "s" : ""}` : `${fmtPct(st.of_previous)} of ${st.base.toLowerCase()} · ${fmtPct(st.of_installs)} of installs` + (st.young === "partial" ? " · still growing" : "")));
-    });
-    hosts[1].append(f, h("div", { class: "small muted", style: "margin-top:8px" }, "Percent only from 10 in the base step. Active day N counts installs that were active on day N, so the youngest installs are still growing into it; if no install is old enough the step shows “not yet possible”, not 0."));
+      if (i) f.append(h("div", { class: "conv" }, st.n == null ? (st.days ? `Not yet possible: installs are younger than ${st.days} day${st.days > 1 ? "s" : ""}` : "–")
+        : joinSub(over(st.of_previous) ? `${fmtInt(st.n)} against ${fmtInt(st.of_previous.den)} in “${st.base}”: each step is counted on its own, so it can be more` : st.of_previous && st.of_previous.den && st.base !== "Installs" ? `${fmtPct(st.of_previous)} of ${st.base.toLowerCase()}` : "",
+          `${fmtPct(st.of_installs)} of installs`, st.young === "partial" ? "still growing" : "")));
+    }); return f; };
+    hosts[1].append(capped(S.funnel, funnelCap(), draw), h("div", { class: "small muted", style: "margin-top:8px" }, "Percent only from 10 in the base step. Active day N is a share of all installs, so the youngest are still growing into it. “Came back later” below counts only installs old enough for the day and can show a different percentage."));
     const cost = S.has_cost && t.cost != null;
-    const col = [{ label: "Source", f: (r) => r.source }, { label: "Campaign", f: (r) => r.campaign || "" }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Clicks", n: 1, f: (r) => fmtInt(r.clicks) },
-      { label: "Installs", n: 1, f: (r) => fmtInt(r.installs) }, { label: "Cost", n: 1, f: (r) => cost ? fmtUsd(r.cost) : "–" },
+    const col = [{ label: "Source", f: (r) => r.source }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Clicks", n: 1, f: (r) => fmtInt(r.clicks) },
+      { label: "Installs", n: 1, f: (r) => fmtInt(r.installs) }, { label: `Cost (${afCur(A)})`, n: 1, f: (r) => cost ? fmtUsd(r.cost) : "–" },
       { label: "Onboarding", n: 1, f: (r) => fmtInt(r.sg_onboarding_complete) }, { label: "Permission", n: 1, f: (r) => fmtInt(r.sg_permission_granted) }, { label: "First lock", n: 1, f: (r) => fmtInt(r.sg_first_block_created) },
-      { label: "Cost / first lock", n: 1, f: (r) => r.cost_per_first_lock == null ? "–" : tooFew(r.sg_first_block_created) ? costCell(null, r.sg_first_block_created) : fmtUsd(r.cost_per_first_lock) },
-      { label: "Trials", n: 1, f: (r) => fmtInt(r.af_start_trial) }, { label: "Subscriptions", n: 1, f: (r) => fmtInt(r.af_subscribe) }, { label: "Purchases", n: 1, f: (r) => fmtInt(r.af_purchase) }, { label: "Revenue", n: 1, f: (r) => fmtUsd(r.revenue) }];
+      { label: "Cost / first lock", n: 1, f: (r) => cost && r.cost && !isOrganic(r) ? costCell(r.cost_per_first_lock, r.sg_first_block_created, fmtUsd) : "–" },
+      { label: "Trials", n: 1, f: (r) => fmtInt(r.af_start_trial) }, { label: "Subscriptions", n: 1, f: (r) => fmtInt(r.af_subscribe) }, { label: "Purchases", n: 1, f: (r) => fmtInt(r.af_purchase) }, { label: `Revenue (${afCur(A)})`, n: 1, f: (r) => fmtUsd(r.revenue) }];
+    const ccol = [{ label: "Campaign", f: (r) => h("div", { class: "namecell" }, h("span", {}, r.campaign_label || r.campaign || "–"), h("div", { class: "meta-line" }, r.source)) }, ...col.slice(1)];
     if (!S.has_cost) hosts[2].append(h("div", { class: "small muted", style: "margin-bottom:6px" }, "The report has no cost column: connect cost data of the ad networks in AppsFlyer (Integrated partners › each network › Cost), then Cost and Cost / first lock fill by themselves."));
-    hosts[2].append(h("h2", { style: "font-size:13px;margin-top:4px" }, "Media sources"), table(col.filter((c) => c.label !== "Campaign"), S.sources, ""));
-    hosts[2].append(h("h2", { style: "font-size:13px;margin-top:12px" }, "Campaigns from ads and links (organic left out)"), table(col, S.campaigns, "No campaign installs in this period."));
+    hosts[2].append(h("h2", { style: "font-size:13px;margin-top:4px" }, "Media sources"), table(col, S.sources, ""));
+    hosts[2].append(h("h2", { style: "font-size:13px;margin-top:12px" }, "Campaigns from ads and links (organic left out)"), table(ccol, S.campaigns, "No campaign installs in this period."));
     hosts[2].append(h("div", { class: "small muted", style: "margin-top:6px" }, "Events are counted by install day. Revenue is what the app reported to AppsFlyer, not Apple's proceeds: use the Sales numbers on the App Store tab for money."));
-    const rcols = [{ label: "Source", f: (r) => r.source }, ...S.retention[0].cells.map((c, i) => ({ label: c.label, n: 1, f: (r) => fmtPct(r.cells[i].of_installs) + (r.cells[i].n ? ` (${fmtInt(r.cells[i].n)})` : "") }))];
-    hosts[3].append(table(rcols, S.retention, ""), h("div", { class: "small muted", style: "margin-top:6px" }, "Share of installs, event count in brackets. Percent only from 10 installs."));
+    const cell = (c) => c.young === "none" ? h("span", { title: "Not yet possible: no install is old enough for this day" }, "–", h("span", { class: "cellsub wrap" }, "not yet possible"))
+      : h("span", { title: c.young === "partial" ? "Only installs old enough for this day are counted" : "" }, fmtPct(c.of_installs), c.of_installs && c.of_installs.pct != null && !over(c.of_installs) ? h("span", { class: "cellsub" }, `${fmtInt(c.n)} of ${fmtInt(c.of_installs.den)}`) : null);
+    const rcols = [{ label: "Source", f: (r) => r.source }, ...((S.retention[0] || {}).cells || []).map((c, i) => ({ label: c.label, n: 1, f: (r) => cell(r.cells[i]) }))];
+    hosts[3].append(table(rcols, S.retention, ""), h("div", { class: "small muted", style: "margin-top:6px" }, "Only installs old enough for the day are counted (number underneath). Percent only from 10 installs."));
   }
   const host = $("#c-af-skan"); host.replaceChildren();
-  const K = (A.skan || {}); const rows = (K.periods || {})[PERIOD] || [];
+  const K = (A.skan || {}); const rows = ((K.periods || {})[PERIOD] || []).filter((r) => !isOrganic(r)); const kc = K.currency ? ` (${K.currency})` : "";
   if (!A.connected) host.append(afEmpty(A));
   else if (K.unavailable) host.append(h("div", { class: "empty" }, "Not available: " + K.unavailable));
   else if (!K.fetched_at) host.append(h("div", { class: "empty" }, "Press Refresh to pull the SKAN report."));
   else if (!rows.length) host.append(h("div", { class: "empty" }, "No SKAdNetwork postbacks in this period yet. They arrive 1 to 2 days after an install, and only for installs from ads."));
-  else host.append(table([{ label: "Source", f: (r) => r.source }, { label: "SKAN installs", n: 1, f: (r) => fmtInt(r.installs) }, { label: "Cost", n: 1, f: (r) => fmtUsd(r.cost) }, { label: "Revenue", n: 1, f: (r) => fmtUsd(r.revenue) }], rows, ""));
+  else host.append(table([{ label: "Source", f: (r) => r.source }, { label: "SKAN installs", n: 1, f: (r) => fmtInt(r.installs) }, { label: "Cost" + kc, n: 1, f: (r) => fmtUsd(r.cost) }, { label: "Revenue" + kc, n: 1, f: (r) => fmtUsd(r.revenue) }], rows, ""));
 }
 
 
@@ -951,14 +1049,25 @@ function installsStoryCard(parent, top) {
     h("div", { class: "sub" }, "AppsFlyer installs per day. The bars under the time axis are the days each Meta campaign ran; numbered markers are releases and other events from events.json (and the live app version)."));
   const host = h("div", {}); card.append(host); card.style.marginTop = top; parent.append(card);   // in the page first: the chart measures its width
   if (!S || !S.has_data) { host.append(afEmpty(A)); return; }
-  const [c0, c1] = A.covers || []; const rows = S.daily.map((r) => (c0 && c1 && r.d >= c0 && r.d <= c1 ? r : { d: r.d, organic: null, paid: null }));
-  const bands = ((MS && MS.funnels) || []).map((f) => ({ from: f.start, to: f.end, label: f.name }));
+  const rows = afDays(S); const inView = new Set(((MS && MS.funnels) || []).map((f) => f.id));
+  const bands = campaignRuns().filter((c) => inView.has(c.id));
   columnChart(host, rows, ser("organic", "paid"), { label: "Installs per day, from ads on top of organic", height: 190, bands, empty: "No installs in this period.",
-    note: c0 ? `AppsFlyer data covers ${fmtDay(c0)} to ${fmtDay(c1)}; earlier days are left empty, not zero` : "" });
+    note: A.excluded_note || "" });
 }
 const FUNNEL_COLORS = ["var(--f1)", "var(--f2)", "var(--f3)", "var(--f4)", "var(--f3)", "var(--f3)", "var(--f3)", "var(--f2)", "var(--f1)"];
+const funnelCap = () => window.matchMedia("(max-width: 620px)").matches ? 4 : 0;   // phone: the first steps, the rest behind "Show all"
 function funnelBlock(title, pillText, sub, steps) {
-  const known = steps.filter((x) => x.n != null).map((x) => x.n);
+  const head = (...kids) => h("div", { class: "fblock" }, h("h3", {}, title, h("span", { class: "pill" }, pillText)), ...kids);
+  const why = (list) => { const w = [...new Set(list.map((x) => x.why).filter(Boolean))]; return w.length ? w.join("; ") : "not reported yet"; };
+  if (!steps.length || steps.every((x) => x.n == null)) return head(h("div", { class: "scopesub" }, `No numbers yet: ${why(steps)}.`));
+  // a tail of three or more unknown steps says the same thing over and over: one line instead
+  let cut = steps.length; while (cut > 0 && steps[cut - 1].n == null) cut--;
+  const tail = steps.length - cut >= 3 ? steps.slice(cut) : []; const shown = tail.length ? steps.slice(0, cut) : steps;
+  return head(h("div", { class: "scopesub" }, sub), capped(shown, funnelCap(), (list) => funnelBars(list, steps)),
+    tail.length ? h("div", { class: "conv", style: "font-size:12.5px;color:var(--pencil);margin-top:6px" }, `${tail[0].label} to ${tail[tail.length - 1].label.toLowerCase()}: – (${why(tail)})`) : null);
+}
+function funnelBars(steps, all) {
+  const known = all.filter((x) => x.n != null).map((x) => x.n);
   const lmax = Math.log10(Math.max(10, ...known) + 1);
   const f = h("div", { class: "funnel" });
   steps.forEach((st, i) => {
@@ -966,6 +1075,7 @@ function funnelBlock(title, pillText, sub, steps) {
       let txt;
       if (st.n == null) txt = "↓ – " + (st.why ? `(${st.why})` : "");
       else if (!st.continue) txt = "";
+      else if (over(st.continue)) txt = `↓ ${overText(st.continue)}`;
       else if (st.too_few) txt = `↓ ${fmtInt(st.n)} of ${fmtInt(st.continue.den)} (too few to judge a percentage)`;
       else txt = `↓ ${st.continue.pct}% continue (${fmtInt(st.n)} of ${fmtInt(st.continue.den)})`;
       if (st.partial && txt) txt += " · still growing";
@@ -976,7 +1086,7 @@ function funnelBlock(title, pillText, sub, steps) {
       h("span", { class: "n", style: "text-align:right;font-variant-numeric:tabular-nums" }, st.n == null ? "–" : fmtInt(st.n)))),
       h("div", { class: "bar" + (st.n == null ? " none" : ""), style: `width:${w}%;background:${FUNNEL_COLORS[i % FUNNEL_COLORS.length]}` }));
   });
-  return h("div", { class: "fblock" }, h("h3", {}, title, h("span", { class: "pill" }, pillText)), h("div", { class: "scopesub" }, sub), f);
+  return f;
 }
 function renderFunnels(host, S) {
   const F = (S && S.funnels) || [];
@@ -1080,7 +1190,7 @@ function renderMetaAds(sub) {
   const none = (S.campaigns || []).length === 0;
   const kpis = h("div", { class: "grid kpis" });
   kpis.append(
-    tile("Spend", chf(T.spend), { cap: "Meta, CHF, Zurich days. Ad account " + M.account + "." }),
+    tile("Spend", chf(T.spend), { sub: coverText("meta", S.start, S.end), cap: "Meta, CHF, Zurich days. Ad account " + M.account + "." }),
     tile("Impressions", T.impressions == null ? null : fmtInt(T.impressions), { cap: "Meta: how often the ads were shown.", why: "No spend yet." }),
     tile("Link clicks", T.link_clicks == null ? null : fmtInt(T.link_clicks), { cap: "Meta: clicks on the link in the ad (inline link clicks).", why: "No spend yet." }),
     tile("Link CTR", T.link_ctr && T.link_ctr.den ? fmtPct(T.link_ctr) : null, { cap: "Meta: link clicks ÷ impressions" + (T.ctr && T.ctr.den ? ` (all clicks incl. profile, likes, video: ${fmtPct(T.ctr)})` : "") + ". Percent only from 10 impressions.", why: "No impressions yet." }),
@@ -1110,7 +1220,7 @@ function renderMetaAds(sub) {
   const subH = (k, src) => h("div", { class: "subchart-h" }, h("i", { style: `background:${SERIES[k].color}` }), SERIES[k].label, h("span", {}, src));
   chartCard.append(subH("spend", "Meta, CHF"), c1, subH("af_installs", "AppsFlyer, media source Facebook Ads"), c2); host.append(chartCard);
   columnChart(c1, rows, ser("spend"), { label: "Spend per day", money: true, height: 170, eventLegend: false, empty: "No spend data in this period." });
-  columnChart(c2, rows, ser("af_installs"), { label: "AppsFlyer installs per day from Facebook Ads", height: 170, empty: "AppsFlyer has no data for this period." });
+  columnChart(c2, withAfGaps(rows), ser("af_installs"), { label: "AppsFlyer installs per day from Facebook Ads", height: 170, empty: "AppsFlyer has no data for this period." });
   renderFunnels(host, S);
   const campEmpty = "No campaigns yet in the Meta ad account. A drafted (paused) campaign appears here with 0 spend.";
   const afNote = (r) => r.af_match === "ambiguous" ? h("span", { class: "pill", title: "Two Meta campaigns share this name, so AppsFlyer cannot tell them apart" }, "name used twice") : null;
@@ -1190,7 +1300,7 @@ async function startHosted(passwordSet) {
   try { const { data, error } = await SB.rpc("is_member"); member = !error && data === true; } catch (e) {}
   if (!member) { await SB.auth.signOut(); return showLogin("This account has no access to the dashboard.", true); }
   $("#login").hidden = true; $("#signout").hidden = false;
-  load(false);
+  load(false); watchRuns();
 }
 async function bootHosted() {
   if (!SB_URL.startsWith("https://") || SB_KEY.startsWith("__") || SB_URL.includes("YOUR-PROJECT") || SB_KEY.includes("REPLACE_ME")) { document.body.append(h("div", { class: "loaderr" }, "The web dashboard is not configured yet.")); return; }
@@ -1207,21 +1317,65 @@ async function callAction(action, payload) {
     throw new Error(msg);
   }
 }
-/** Trigger the workflow and wait until status.json shows a newer finished run (about 1 to 2 minutes). */
+let RUNNING = 0;          // refreshes and saves this page is waiting for
+let LOADED_RUN = null;    // finished_at of the run whose data is on screen
+/** Trigger the workflow and wait for its run in status.json (about 30 to 45 seconds). Only a run that is not the one read before the click counts;
+    when a refresh is already running, that one is waited for instead. */
 async function runHosted(action, payload) {
-  const before = await sbJson("status.json");
-  await callAction(action, payload);
-  const prev = before && before.finished_at;
-  const t0 = Date.now();
-  while (Date.now() - t0 < 10 * 60 * 1000) {
-    await new Promise((r) => setTimeout(r, 5000));
-    const st = await sbJson("status.json");
-    if (st && !st.running && st.finished_at && st.finished_at !== prev) {
+  const t0 = Date.now(); let step = "Starting";
+  const show = () => { $("#progress").textContent = `${step} · ${Math.round((Date.now() - t0) / 1000)} s (usually 30–45 s)`; };
+  RUNNING++; show(); const tick = setInterval(show, 1000);
+  try {
+    const read = await sbJson("status.json").catch(() => null); const before = read || {}; let joined = false;
+    try { await callAction(action, payload); }
+    catch (e) { if (action !== "refresh" || !/already running/i.test(e.message)) throw e; joined = true; step = "Joining the refresh already running"; }
+    const isNew = (st) => !read ? parseWhen(st.finished_at) >= t0 : joined || !st.started_at || !before.started_at ? st.finished_at !== before.finished_at : st.started_at !== before.started_at;
+    while (Date.now() - t0 < 10 * 60 * 1000) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const st = await sbJson("status.json").catch(() => null);   // one lost request must not end the wait
+      if (!st) continue;
+      if (st.running) { if (joined || st.started_at !== before.started_at) { step = st.step || "Working"; show(); } continue; }
+      if (!st.finished_at || !isNew(st)) continue;
       if (!st.ok) throw new Error(st.error || CALM);
       return;
     }
-  }
-  throw new Error("This is taking longer than usual. Reload the page in a few minutes.");
+    throw new Error("This is taking longer than usual. Reload the page in a few minutes.");
+  } finally { clearInterval(tick); RUNNING--; $("#progress").textContent = ""; }
+}
+/** Is the reader in the middle of something a redraw would destroy? */
+const readerBusy = () => { const a = document.activeElement; return !!(a && a.matches("input, textarea, select")) || [...document.querySelectorAll("#app textarea")].some((x) => x.value.trim()) || [...document.querySelectorAll("video")].some((v) => !v.paused); };
+/** Redraw in place: scroll position, opened tables and "Show all" lists stay as they were. */
+function renderQuiet() {
+  const y = window.scrollY; const list = (q) => [...document.querySelectorAll("#app " + q)];
+  const det = list("details").map((d) => d.open), more = list("button.more").map((b) => b.getAttribute("aria-expanded") === "true");
+  render();
+  const m = list("button.more"); if (m.length === more.length) m.forEach((b, i) => { if (more[i]) b.click(); });
+  const d = list("details"); if (d.length === det.length) d.forEach((x, i) => { x.open = det[i]; });
+  window.scrollTo(0, y);
+}
+let CHECKING = false;
+/** Another person or the schedule may have refreshed: when a newer run has finished, load its data without disturbing the reader. */
+async function quietCheck() {
+  const blocked = () => !DATA || RUNNING || $("#refresh").disabled || document.hidden || !$("#login").hidden || readerBusy();
+  if (CHECKING || blocked()) return;
+  CHECKING = true;
+  try {
+    const st = await sbJson("status.json");
+    if (!st || st.running || !st.ok || !st.finished_at || (LOADED_RUN && parseWhen(st.finished_at) <= parseWhen(LOADED_RUN))) return;
+    const j = await sbJson("data.json"); if (!j || blocked()) return;
+    LOADED_RUN = st.finished_at;
+    if (j.generated_at === DATA.generated_at) return;
+    if (DEMO) j.meta_ads = DATA.meta_ads;
+    DATA = j; LOAD_ERROR = null; $("#loaderr").textContent = "";
+    if (TAB === "creatives") { await loadCreatives(false); if (blocked()) return; }
+    renderQuiet();
+  } catch (e) { /* offline or signed out: the next check tries again */ }
+  finally { CHECKING = false; }
+}
+function watchRuns() {
+  if (watchRuns.on) return; watchRuns.on = true;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) quietCheck(); });
+  setInterval(quietCheck, 5 * 60 * 1000);
 }
 async function hostedCreatives() {
   const j = await sbJson("creatives.json");
@@ -1268,7 +1422,7 @@ function assetCard(a) {
     ? (a.kind === "video"
         ? h("div", { class: "asset-media" }, h("video", { src: a.url, controls: "", preload: "metadata", playsinline: "", muted: "", "aria-label": a.title }))
         : h("div", { class: "asset-media" }, h("img", { src: a.url, alt: a.title, loading: "lazy" })))
-    : h("div", { class: "asset-media missing" }, a.exists ? "Preview not possible for this file type." : a.too_big ? h("span", {}, "Too large for the web page", h("br"), "Open it in the Mac dashboard.") : HOSTED && a.exists && !a.url ? "Preview not available." : h("span", {}, "Not made yet", h("br"), h("code", {}, a.file || "no file")));
+    : h("div", { class: "asset-media missing" }, a.too_big ? h("span", {}, "Too large for the web page", h("br"), "Open it in the Mac dashboard.") : a.exists ? (HOSTED ? "Preview not available." : "Preview not possible for this file type.") : h("span", {}, "Not made yet", h("br"), h("code", {}, a.file || "no file")));
   const S = metaPeriod(); const ad = a.ad && S ? (S.ads || []).find((x) => x.name === a.ad) : null;
   const nums = ad ? h("div", { class: "nums", title: "Meta, " + PERIOD_LABEL[PERIOD] + ". Ad: " + a.ad },
     h("span", {}, "Spend"), h("span", {}, chf(ad.spend)), h("span", {}, "Impressions"), h("span", {}, fmtInt(ad.impressions)),
@@ -1289,7 +1443,7 @@ function roundCard(r, assets) {
   const kpis = camp ? h("div", { class: "grid kpis", style: "margin-top:12px" },
     tile("Spend (Meta)", chf(camp.spend), { cap: PERIOD_LABEL[PERIOD] + ", Zurich days." }),
     tile("Installs (AppsFlyer)", camp.af_match === "matched" ? fmtInt(camp.af.installs) : null, { cap: "Matched by campaign name.", why: "No AppsFlyer installs for this campaign yet." }),
-    tile("CHF / install", camp.af && camp.af.cost_per_install != null ? chf(camp.af.cost_per_install) : null, { cap: "Meta spend ÷ AppsFlyer installs.", why: "Needs spend and installs." }),
+    tile("CHF / install", camp.af && camp.af.cost_per_install != null && !tooFew(camp.af.installs) ? chf(camp.af.cost_per_install) : null, { cap: "Meta spend ÷ AppsFlyer installs. Shown from " + MIN_RESULTS + " installs.", why: camp.af && tooFew(camp.af.installs) ? fewText(camp.af.installs) + "." : "Needs spend and installs." }),
     tile("CHF / first lock", camp.af && camp.af.cost_per_first_lock != null && !tooFew(camp.af.first_lock) ? chf(camp.af.cost_per_first_lock) : null, { cap: "Meta spend ÷ sg_first_block_created. Shown from " + MIN_RESULTS + " first locks.", why: camp.af && tooFew(camp.af.first_lock) ? fewText(camp.af.first_lock) + "." : "Needs spend and a first lock." })) : null;
   return h("div", { class: "card", style: "margin-top:14px" },
     h("div", { class: "round-head" }, h("h2", {}, r.name || r.id), stPill(r.status, ROUND_STATUS)),
@@ -1361,16 +1515,16 @@ const asaChannel = () => {
   if (!S) return Object.assign(base, { pending: true });
   return Object.assign(base, { spend: S.total.spend, installs: S.af.installs, first_lock: S.af.first_lock, cpfl: S.af.cost_per_first_lock, daily: S.daily });
 };
-const fmtStand = (iso) => { const d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString("de-CH", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
+const fmtStand = fmtWhen;
 function renderAppleAds() {
   const host = $("#tab-asa"); host.replaceChildren();
   const M = DATA.apple_ads || {}; const S = (M.periods || {})[PERIOD];
   if (!M.connected) return host.append(h("div", { class: "empty" }, h("b", {}, "Apple Ads not connected. "), M.help || "", " Everything on the other tabs works without it."));
   if (!M.fetched_at || !S) return host.append(h("div", { class: "empty" }, M.fetched_at ? "No data for this period." : (M.hosted ? "Apple Ads data refreshes from Martin\u2019s Mac." : "Keys found. Press Refresh to pull Apple Ads.")));
   const T = S.total, A = S.af;
-  host.append(h("div", { class: "note", style: "margin-bottom:10px" }, "Stand: " + fmtStand(M.fetched_at) + " (vom Mac)"));
+  host.append(h("div", { class: "note", style: "margin-bottom:10px" }, "Pulled " + fmtStand(M.fetched_at) + " on Martin\u2019s Mac"));
   host.append(h("div", { class: "grid kpis" },
-    tile("Spend", fmtChf(T.spend), { cap: "Apple Ads, CHF (converted with rates.json when the account is not in CHF). Account " + (M.account || "–") + "." }),
+    tile("Spend", fmtChf(T.spend), { sub: coverText("apple_ads", S.start, S.end), cap: "Apple Ads, CHF (converted with rates.json when the account is not in CHF). Account " + (M.account || "–") + "." }),
     tile("Impressions", T.impressions == null ? null : fmtInt(T.impressions), { cap: "Apple: how often the ads were shown.", why: "No spend yet." }),
     tile("Taps", T.taps == null ? null : fmtInt(T.taps), { cap: "Apple: taps on the ads.", why: "No spend yet." }),
     tile("TTR", T.ttr && T.ttr.den ? fmtPct(T.ttr) : null, { cap: "Apple: taps ÷ impressions. Percent only from 10 impressions.", why: "No impressions yet." }),
@@ -1381,7 +1535,7 @@ function renderAppleAds() {
   const camp = (r) => r.af_match === "ambiguous" ? h("span", { class: "pill", title: "Two campaigns share this name" }, "name used twice") : "–";
   host.append(h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, "Campaigns"), h("div", { class: "sub" }, "Apple's numbers on the left; results from AppsFlyer on the right, matched by campaign name (media source Apple Search Ads)."),
     table([{ label: "Campaign", f: (r) => r.name }, { label: "Spend", n: 1, f: (r) => fmtChf(r.spend) }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Taps", n: 1, f: (r) => fmtInt(r.taps) },
-      { label: "Installs (AF)", n: 1, f: (r) => r.af_match === "matched" ? fmtInt(r.af.installs) : camp(r) }, { label: "First lock", n: 1, f: (r) => fmtInt(r.af.first_lock) },
+      { label: "Installs (Apple)", n: 1, f: (r) => fmtInt(r.installs_apple) }, { label: "Installs (AppsFlyer)", n: 1, f: (r) => r.af_match === "matched" ? fmtInt(r.af.installs) : camp(r) }, { label: "First lock", n: 1, f: (r) => fmtInt(r.af.first_lock) },
       { label: "CHF / first lock", n: 1, f: (r) => costCell(r.af.cost_per_first_lock, r.af.first_lock) }], S.campaigns || [], "No Apple Ads campaigns with data in this period.")));
   const fc = (S.campaigns || []).filter((r) => r.funnel);
   if (fc.length) {
@@ -1403,26 +1557,31 @@ function linkTile(tabId, tabName, label, value, opts) {
 function renderOverview() {
   const host = $("#tab-overview"); host.replaceChildren();
   const P = DATA.summaries[PERIOD]; if (!P) return;
-  const c = P.cur, p = P.prev; const sOk = salesOk();
+  const c = P.cur; const sOk = salesOk(); const sSince = coverText("sales", P.start, P.end);
   const A = DATA.appsflyer || {}; const S = (A.periods || {})[PERIOD]; const afOk = !!(S && S.has_data);
   const afWhy = A.connected ? "AppsFlyer has no installs in this period yet." : "AppsFlyer is not connected (see Data sources).";
+  const afSince = afOk ? coverText("appsflyer", S.start || P.start, S.end || P.end) : null;
   const chans = TABS.filter((t) => t.channel).map((t) => t.channel()).filter(Boolean);
-  const spend = chans.reduce((a, ch) => a + (ch.spend || 0), 0);
-  const paidLocks = DEMO ? chans.reduce((a, ch) => a + (ch.first_lock || 0), 0) : afOk ? S.non_organic.sg_first_block_created : null;   // demo: the synthetic Meta results stand in for AppsFlyer
+  // Cost per first lock: spend and first locks of the same channels over the same days. A channel AppsFlyer has no installs for counts as 0 first locks.
+  const locksOf = (ch) => ch.first_lock != null ? ch.first_lock : afOk && ch.spend != null ? 0 : null;
+  const add = (list, f) => list.some((x) => f(x) != null) ? list.reduce((a, x) => a + (f(x) || 0), 0) : null;
+  const spenders = chans.filter((ch) => ch.spend > 0); const spend = add(chans, (ch) => ch.spend);
+  const paidLocks = spenders.length && spenders.every((ch) => locksOf(ch) != null) ? add(spenders, locksOf) : null;
   const blended = spend > 0 && paidLocks && !tooFew(paidLocks) ? spend / paidLocks : null;
   const subsKnown = sOk && DATA.daily.some((r) => r.paid_subs != null);
   const metaCh = chans.find((ch) => ch.tab === "meta");
   const kpis = h("div", { class: "grid kpis" });
   kpis.append(
-    linkTile("appstore", "App Store", "First-time downloads", sOk ? fmtInt(c.first) : null, { delta: sOk && delta(c.first, p && p.first), why: missingText("sales"), cap: "People who got the app for the first time." }),
-    linkTile("appstore", "App Store", "Proceeds (approx.)", sOk ? fmtChf(c.proceeds) : null, { delta: sOk && delta(c.proceeds, p && p.proceeds, true), why: missingText("sales"), cap: "After Apple's commission and taxes, CHF at fixed rates." }),
+    linkTile("appstore", "App Store", "First-time downloads", sOk ? fmtInt(c.first) : null, { delta: sOk && change("first"), sub: sSince, why: missingText("sales"), cap: "People who got the app for the first time." }),
+    linkTile("appstore", "App Store", "Proceeds (approx.)", sOk ? fmtChf(c.proceeds) : null, { delta: sOk && change("proceeds", { money: true }), sub: sSince, why: missingText("sales"), cap: "After Apple's commission and taxes, CHF at fixed rates." }),
     linkTile("appstore", "App Store", "Active paid subscribers", subsKnown && c.paid_subs != null ? fmtInt(c.paid_subs) : null, { sub: c.paid_subs_date ? "on " + fmtDayY(c.paid_subs_date) : null, why: sOk ? "No subscription snapshot in this period yet." : missingText("sales"), cap: "Monthly + yearly subscribers on the latest reported day." }),
-    linkTile("appsflyer", "AppsFlyer", "Installs", afOk ? fmtInt(S.total.installs) : null, { sub: afOk ? `${countOf(S.non_organic.installs, S.total.installs)} from ads` : null, why: afWhy, cap: "Each install counted once by AppsFlyer, organic and from ads." }),
-    linkTile("appsflyer", "AppsFlyer", "First locks", afOk ? fmtInt(S.total.sg_first_block_created) : null, { sub: afOk ? `${fmtInt(paidLocks)} from ads` : null, why: afWhy, cap: "Devices that created their first lock (sg_first_block_created), by install day." }),
-    linkTile("appsflyer", "AppsFlyer", "Trials", afOk ? fmtInt(S.total.af_start_trial) : null, { sub: afOk ? `${fmtInt(S.non_organic.af_start_trial)} from ads` : null, why: afWhy, cap: "Trials started (af_start_trial), by install day." }),
-    linkTile("meta", "Meta" + (DEMO ? " (demo)" : ""), "Ad spend", metaCh && metaCh.spend > 0 ? fmtChf(metaCh.spend) : null, { naText: metaCh ? "no spend yet" : "–", why: metaCh ? "No spend in this period yet." : "Meta is not connected.", cap: "Meta ad spend in CHF." }),
+    linkTile("appsflyer", "AppsFlyer", "Installs", afOk ? fmtInt(S.total.installs) : null, { sub: afOk ? joinSub(`${countOf(S.non_organic.installs, S.total.installs)} from ads`, afSince) : null, why: afWhy, cap: "Each install counted once by AppsFlyer, organic and from ads." }),
+    linkTile("appsflyer", "AppsFlyer", "First locks", afOk ? fmtInt(S.total.sg_first_block_created) : null, { sub: afOk ? joinSub(`${fmtInt(S.non_organic.sg_first_block_created)} from ads`, afSince) : null, why: afWhy, cap: "Devices that created their first lock (sg_first_block_created), by install day." }),
+    linkTile("appsflyer", "AppsFlyer", "Trials", afOk ? fmtInt(S.total.af_start_trial) : null, { sub: afOk ? joinSub(`${fmtInt(S.non_organic.af_start_trial)} from ads`, afSince) : null, why: afWhy, cap: "Trials started (af_start_trial), by install day." }),
+    linkTile("meta", "all channels" + (DEMO ? " (demo)" : ""), "Ad spend", spend > 0 ? fmtChf(spend) : null, { naText: chans.length ? "no spend yet" : "–", why: chans.length ? "No spend in this period yet." : "No ad channel is connected.",
+      sub: chans.length ? chans.map((ch) => `${ch.label.replace(/ ads$/, "")} ${fmtChf(ch.spend)}`).join(" · ") : null, cap: "Spend of all connected ad networks in CHF." }),
     linkTile("meta", "all channels" + (DEMO ? " (demo)" : ""), "CHF per first lock", blended == null ? null : fmtChf(blended), { naText: "–", sub: blended != null ? `${fmtChf(spend)} for ${fmtInt(paidLocks)} first locks` : null,
-      why: spend > 0 ? (paidLocks != null && tooFew(paidLocks) ? fewText(paidLocks) + "." : "No first lock from ads yet.") : "No ad spend yet.", cap: "Blended: spend of all connected ad networks ÷ first locks from paid sources in AppsFlyer. Shown from " + MIN_RESULTS + " first locks." }),
+      why: spend > 0 ? (paidLocks != null && tooFew(paidLocks) ? fewText(paidLocks) + "." : "No first lock from ads yet.") : "No ad spend yet.", cap: "Spend ÷ first locks (AppsFlyer) of the same ad channels and days. Shown from " + MIN_RESULTS + " first locks." }),
   );
   host.append(kpis);
 
@@ -1433,7 +1592,7 @@ function renderOverview() {
     h("div", { class: "card" }, h("h2", {}, metaCh && metaCh.spend > 0 ? "Meta spend per day" : "Installs per day"), h("div", { class: "sub" }, metaCh && metaCh.spend > 0 ? "CHF, Zurich days" + (DEMO ? " (demo data)" : "") + "." : "Organic vs from ads, from AppsFlyer."), d2));
   columnChart(d1, periodRows(), ser("first", "redownload"), { label: "Downloads per day", height: 170, empty: missingText("sales") });
   if (metaCh && metaCh.spend > 0) columnChart(d2, metaCh.daily, ser("spend"), { label: "Meta spend per day", money: true, height: 170, eventLegend: false, empty: "No spend data in this period." });
-  else if (afOk) columnChart(d2, S.daily, ser("organic", "paid"), { label: "Installs per day, organic vs from ads", height: 170, empty: "No installs." });
+  else if (afOk) columnChart(d2, afDays(S), ser("organic", "paid"), { label: "Installs per day, organic vs from ads", height: 170, empty: "No installs." });
   else d2.append(h("div", { class: "empty" }, "No ad spend and no AppsFlyer installs in this period yet."));
 
   installsStoryCard(host, "16px");
@@ -1442,12 +1601,12 @@ function renderOverview() {
   const card = h("div", { class: "card" }, h("h2", {}, "Ad channels"), h("div", { class: "sub" }, "Spend from the ad network, results from AppsFlyer (each install counted once)." + (DEMO ? " Meta row is demo data." : "")));
   const link = (ch) => h("a", { href: "#" + ch.tab, onclick: goTab(ch.tab) }, ch.label + " →");
   card.append(table([
-    { label: "Channel", f: (ch) => h("span", {}, link(ch), ch.demo ? h("span", { class: "pill", style: "margin-left:6px" }, "demo") : null) },
-    { label: "Spend", n: 1, f: (ch) => ch.spend > 0 ? fmtChf(ch.spend) : "no spend yet" },
+    { label: "Channel", f: (ch) => ch.total ? "Total" : h("span", {}, link(ch), ch.demo ? h("span", { class: "pill", style: "margin-left:6px" }, "demo") : null) },
+    { label: "Spend", n: 1, f: (ch) => ch.spend == null ? "–" : ch.spend > 0 ? fmtChf(ch.spend) : "no spend yet" },
     { label: "AppsFlyer installs", n: 1, f: (ch) => ch.installs == null ? "–" : fmtInt(ch.installs) },
     { label: "First locks", n: 1, f: (ch) => ch.first_lock == null ? "–" : fmtInt(ch.first_lock) },
-    { label: "CHF per first lock", n: 1, f: (ch) => ch.cpfl == null ? "–" : costCell(ch.cpfl, ch.first_lock, fmtChf) },
-  ], chans, "No ad channel connected yet. Meta and AppsFlyer are set up in the Data sources in the sidebar."));
+    { label: "CHF per first lock", n: 1, f: (ch) => ch.spend > 0 ? costCell(ch.cpfl, ch.first_lock, fmtChf) : "–" },
+  ], chans.length > 1 ? chans.concat([{ total: true, spend, installs: add(chans, (ch) => ch.installs), first_lock: add(chans, (ch) => ch.first_lock), cpfl: blended }]) : chans, "No ad channel connected yet. Meta and AppsFlyer are set up in the Data sources in the sidebar."));
   host.append(card);
 }
 
@@ -1560,6 +1719,7 @@ window.addEventListener("hashchange", () => {
 const GARDI = {
   stern: ["stern", "Something is blocked. Open the red note above."],
   thinking: ["thinking", "Waiting on a source. Nothing to do yet."],
+  partial: ["thinking", "One source is only partly in. The rest is fresh."],
   calm: ["calm", "All quiet at the gate."],
   sleepy: ["sleepy", "Nothing pulled yet. Press Refresh."],
   curious: ["curious", "Fetching fresh numbers…"],
@@ -1592,14 +1752,14 @@ function renderStatus() {
   if (okNames.length) box.append(item("ok", `${okNames.length} up to date`, "", h("p", {}, okNames.join(", ") + ".")));
   // worst state drives the chip, the rail badge and Gardi
   const bad = groups.filter((g) => g.state === "blocked" || g.state === "error").length + (LOAD_ERROR ? 1 : 0);
-  const wait = groups.filter((g) => g.state === "waiting" || g.state === "partial").length;
-  const summary = bad ? `${bad} blocked` + (wait ? ` · ${wait} waiting` : "") : wait ? `${wait} waiting · ${okNames.length} up to date` : groups.length ? "All sources up to date" : "No data yet";
+  const waiting = groups.filter((g) => g.state === "waiting").length, partial = groups.filter((g) => g.state === "partial").length; const wait = waiting + partial;
+  const summary = bad || wait ? joinSub(bad ? `${bad} blocked` : "", waiting ? `${waiting} waiting` : "", partial ? `${partial} partly` : "", bad ? "" : `${okNames.length} up to date`) : groups.length ? "All sources up to date" : "No data yet";
   chip.className = "statchip" + (bad ? " bad" : wait ? " wait" : "");
   chip.append(h("span", { class: "dot", "aria-hidden": "true" }), summary); chip.title = "Data sources: " + summary + ". Opens the sidebar.";
-  const worst = bad ? "blocked" : wait ? "waiting" : "ok";
+  const worst = bad ? "blocked" : waiting ? "waiting" : partial ? "partial" : "ok";
   rail.append(h("button", { type: "button", title: "Data sources: " + summary, onclick: () => setMode("open") },
     h("span", { class: "src " + worst, style: "background:none" }, h("span", { class: "ic" }, ICON[worst])), bad + wait ? h("span", { class: "count", style: bad ? null : "background:var(--brass-light);color:var(--night-ink)" }, bad + wait) : null));
-  setGardi(document.body.classList.contains("loading") ? "curious" : bad ? "stern" : wait ? "thinking" : DATA && !groups.length ? "sleepy" : "calm");
+  setGardi(document.body.classList.contains("loading") ? "curious" : bad ? "stern" : waiting ? "thinking" : partial ? "partial" : DATA && !groups.length ? "sleepy" : "calm");
 }
 
 // MARK: sidebar (open / rail on wide windows, remembered; overlay on narrow ones)
@@ -1631,10 +1791,55 @@ narrowQ.addEventListener("change", () => { $("#shell").classList.remove("open");
 function renderPeriod() {
   const seg = $("#period"); seg.replaceChildren();
   for (const p of ["7", "30", "90", "all"]) seg.append(h("button", { "aria-pressed": String(p === PERIOD), onclick: () => { PERIOD = p; store.set("sg-period", p); render(); } }, PERIOD_LABEL[p]));
-  const MP = TAB === "meta" ? ((DATA.meta_ads || {}).periods || {})[PERIOD] : null;   // Meta includes the running day
-  if (MP) { $("#periodnote").textContent = `${fmtDayY(MP.start)} – ${fmtDayY(MP.end)}` + (MP.end === (DATA.meta_ads || {}).through ? " (last day so far, still running)" : ""); return; }
-  const P = DATA.summaries[PERIOD];
-  $("#periodnote").textContent = P ? `${fmtDayY(P.start)} – ${fmtDayY(P.end)}` + (P.prev ? `, compared with ${fmtDayY(P.prev_start)} – ${fmtDayY(P.prev_end)}` : "") : "";
+  // each tab names the days its own numbers cover
+  const own = { meta: "meta_ads", asa: "apple_ads", appsflyer: "appsflyer", creatives: "meta_ads" }[TAB];
+  const src = { meta: "meta", asa: "apple_ads", appsflyer: "appsflyer", creatives: "meta" }[TAB];
+  const P = DATA.summaries[PERIOD], W = own ? ((DATA[own] || {}).periods || {})[PERIOD] : null;
+  const span = (x) => `${fmtDayY(x.start)} – ${fmtDayY(x.end)}`; const note = $("#periodnote");
+  if (own && W && W.start) {
+    const cov = coverText(src, W.start, W.end);
+    note.textContent = span(W) + (cov ? ` (data ${cov})` : "") + (!DATA.today && W.end === DATA[own].through ? " (last day still running)" : ""); return;
+  }
+  const cmp = P && P.prev && P.prev_start && (!P.compare || Object.values(P.compare).some(Boolean));
+  note.textContent = P ? span(P) + (cmp && !own ? `, compared with ${fmtDayY(P.prev_start)} – ${fmtDayY(P.prev_end)}` : "") : "";
+}
+const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** The running day, kept apart from the period (which ends yesterday). */
+function renderToday() {
+  const box = $("#todayline"); box.replaceChildren(); const T = DATA.today;
+  if (!T || !T.d || !["overview", "meta", "asa"].includes(TAB)) return;
+  const n = (v, one, many) => v == null ? null : `${fmtInt(v)} ${v === 1 ? one : many}`; const parts = [];
+  const net = (name, x, clicks) => parts.push(!x ? `${name}: not pulled yet` : `${name}: ` + [fmtChf(x.spend), n(clicks(x)[0], clicks(x)[1], clicks(x)[2]), n(x.installs, "install", "installs")].filter(Boolean).join(", "));
+  if (TAB !== "asa" && (DATA.meta_ads || {}).connected) net("Meta", T.meta, (x) => [x.link_clicks, "link click", "link clicks"]);
+  if (TAB !== "meta" && (DATA.apple_ads || {}).connected) net("Apple Ads", T.apple, (x) => [x.taps, "tap", "taps"]);
+  if (TAB === "overview" && (DATA.appsflyer || {}).connected) parts.push(!T.appsflyer ? "AppsFlyer: not pulled yet" : `AppsFlyer: ${n(T.appsflyer.installs, "install", "installs")}, ${fmtInt(T.appsflyer.paid)} from ads`);
+  if (parts.length) box.append(h("b", {}, T.d === localDay(new Date()) ? "Today so far" : fmtDay(T.d) + ", part of the day"), " (not in the numbers below) · " + parts.join(" · "));
+}
+/** One chip per source. Older files have no `freshness`: the same facts are read from the sections. */
+function freshness() {
+  if (Array.isArray(DATA.freshness)) return DATA.freshness;
+  const secs = DATA.sections || {}; const row = (id, label, sec, at, through) => ({ id, label, fetched_at: at, through, state: (secs[sec] || {}).state || "waiting", note: (secs[sec] || {}).message || "" });
+  const at = (k) => (DATA[k] || {}).fetched_at;
+  return [row("sales", "Sales", "sales", null, DATA.sales_through), row("analytics", "Analytics", "analytics", null, DATA.analytics_through), row("appsflyer", "AppsFlyer", "appsflyer", at("appsflyer"), null),
+    row("meta", "Meta", "meta_ads", at("meta_ads"), null), row("apple_ads", "Apple Ads", "apple_ads", at("apple_ads"), null)].filter((r) => r.fetched_at || r.through || secs[r.id === "meta" ? "meta_ads" : r.id]);
+}
+const FRESH_SHORT = { sales: "Sales", analytics: "Analytics", meta: "Meta", meta_ads: "Meta" };
+let FRESH_SEL = null;
+function renderFresh() {
+  const box = $("#fresh"), note = $("#freshnote"); box.replaceChildren(); note.textContent = "";
+  const today = localDay(new Date());
+  for (const r of freshness()) {
+    const store1 = r.id === "sales" || r.id === "analytics"; const at = r.fetched_at ? parseWhen(r.fetched_at) : null; const okAt = at && !isNaN(at);
+    const when = !okAt ? null : localDay(at) === today ? at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : fmtWhen(r.fetched_at);
+    const text = store1 ? (r.through ? "to " + fmtDay(r.through) : "no data yet") : when ? "pulled " + when : "not pulled yet";
+    // Apple reports late by nature, so the store reports get more time before they count as old
+    const old = store1 ? r.through && dayCount(r.through, today) - 1 > (r.id === "sales" ? 2 : 4) : okAt && Date.now() - at > 24 * 3600e3;
+    const cls = r.state === "blocked" || r.state === "error" ? "bad" : r.state === "partial" || old ? "old" : r.state === "waiting" || r.state === "tip" ? "idle" : "";
+    const full = [`${r.label}: ${STATE_WORD[r.state] || r.state}`, r.through ? "data to " + fmtDayY(r.through) : "", when ? "last pulled " + fmtWhen(r.fetched_at) : ""].filter(Boolean).join(", ") + "." + (r.note ? " " + r.note : "");
+    if (FRESH_SEL === r.id) note.textContent = full;
+    box.append(h("button", { type: "button", class: cls, title: full, "aria-expanded": String(FRESH_SEL === r.id), "aria-controls": "freshnote", "data-id": r.id,
+      onclick: () => { FRESH_SEL = FRESH_SEL === r.id ? null : r.id; renderFresh(); $(`#fresh [data-id="${r.id}"]`)?.focus({ preventScroll: true }); } }, h("span", { class: "dot", "aria-hidden": "true" }), `${FRESH_SHORT[r.id] || r.label} · ${text}`));
+  }
 }
 function renderDemo() {
   const box = $("#demo"); box.replaceChildren();
@@ -1646,10 +1851,10 @@ function renderDemo() {
 function render() {
   if (!DATA) { renderStatus(); return; }
   const lr = DATA.last_refresh;
-  if (HOSTED) $("#refreshed").textContent = lr ? `Data as of ${new Date(lr).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : "No refresh yet: press Refresh.";
-  else $("#refreshed").textContent = lr ? `Refreshed ${new Date(lr).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · ${DATA.last_refresh_seconds}s, ${DATA.requests} requests to Apple` : "Never refreshed: press Refresh.";
+  if (HOSTED) $("#refreshed").textContent = lr ? `Data as of ${fmtWhen(lr)}` : "No refresh yet: press Refresh.";
+  else $("#refreshed").textContent = lr ? `Refreshed ${fmtWhen(lr)} · ${DATA.last_refresh_seconds}s, ${DATA.requests} requests to Apple` : "Never refreshed: press Refresh.";
   $("#delay").textContent = `Apple reports with a delay: sales about 1 day, analytics 1 to 3 days. Sales data through ${fmtDayY(DATA.sales_through)}, analytics through ${fmtDayY(DATA.analytics_through)}. Days not yet reported are shown as gaps, not zeros.`;
-  renderStatus(); renderPeriod(); renderTabs(); renderSubnav(); renderDemo();
+  renderStatus(); renderFresh(); renderPeriod(); renderToday(); renderTabs(); renderSubnav(); renderDemo();
   if (!SUB[TAB] && tabDef(TAB).subs) SUB[TAB] = subOf(TAB);
   for (const el of $("#tab-" + TAB).querySelectorAll(":scope > [data-sub]")) el.hidden = el.dataset.sub !== SUB[TAB];   // before drawing: charts measure their width
   tabDef(TAB).render(SUB[TAB]);
@@ -1661,15 +1866,16 @@ async function load(refresh) {
   const btn = $("#refresh"); const lbl = btn.querySelector(".lbl"); let timer;
   if (refresh) {
     btn.disabled = true; lbl.textContent = "Refreshing…"; document.body.classList.add("loading"); renderStatus();
-    if (HOSTED) $("#progress").textContent = "Refreshing… (takes 1–2 min)";
-    else timer = setInterval(async () => { try { const p = await (await fetch("/api/progress")).json(); $("#progress").textContent = p.running ? `${p.step}${p.total ? ` (${p.done}/${p.total})` : ""}` : ""; } catch (e) {} }, 700);
+    if (!HOSTED) timer = setInterval(async () => { try { const p = await (await fetch("/api/progress")).json(); $("#progress").textContent = p.running ? `${p.step}${p.total ? ` (${p.done}/${p.total})` : ""}` : ""; } catch (e) {} }, 700);
   }
   try {
     let j;
     if (HOSTED) {
       if (refresh) await runHosted("refresh", {});
+      const st = await sbJson("status.json").catch(() => null);   // read before the data, so a run finishing in between is picked up later
       j = await sbJson("data.json");
       if (!j) throw new Error("No data yet. Press Refresh.");
+      LOADED_RUN = st && !st.running ? st.finished_at : null;
     } else {
       const res = await fetch("/api/data" + (refresh ? "?refresh=1" : ""));
       j = await res.json();
