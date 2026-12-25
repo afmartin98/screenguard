@@ -457,16 +457,16 @@ th.sep, td.sep { border-left: 1px solid var(--grid); }
   <p class="small muted" id="foot"></p>
   </div>
   <div class="tabpanel" id="tab-appsflyer" role="tabpanel" hidden>
-  <div class="card"><h2>Channels compared</h2><div class="sub">AppsFlyer counts each install once and assigns it to exactly one source, which is why installs, first locks and trials come from here and not from the ad networks, whose own counts overlap.</div><div id="c-af-channels"></div></div>
+  <div class="card"><h2>Channels compared</h2><div class="sub">AppsFlyer counts each person once, near the end of onboarding, and assigns them to exactly one source. That is why these results come from here and not from the ad networks, whose own counts overlap.</div><div id="c-af-channels"></div></div>
   <div class="card" style="margin-top:14px"><h2>Attribution check</h2><div class="sub" id="c-af-attr-sub"></div><div id="c-af-attr"></div></div>
   <div class="section-title">Ads &amp; attribution (AppsFlyer)</div>
   <div class="grid two">
-    <div class="card"><h2>Installs: organic vs from ads</h2><div class="sub">Per install day. “Organic” = AppsFlyer could not tie the install to an ad or link. Needs app version 1.6.1 with the AppsFlyer SDK.</div><div id="c-af-installs"></div></div>
-    <div class="card"><h2>Funnel: install → paid</h2><div class="sub">Counted from the app's own events, by install day, each event once per device. Trial and paid come from the store events AppsFlyer receives.</div><div id="c-af-funnel"></div></div>
+    <div class="card"><h2>Reached end of onboarding: organic vs from ads</h2><div class="sub">Per day. AppsFlyer calls this an install; the app starts it only after the tracking question. “Organic” = no ad or link could be matched. Needs app version 1.6.1 with the AppsFlyer SDK.</div><div id="c-af-installs"></div></div>
+    <div class="card"><h2>Funnel: download → paid</h2><div class="sub">Downloads from the App Store, all later steps from AppsFlyer. Those are counted from the app's own events, by install day, each event once per device. Trial and paid come from the store events AppsFlyer receives.</div><div id="c-af-funnel"></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h2>By media source and campaign</h2><div class="sub">Cost per first lock = cost ÷ <code>sg_first_block_created</code>, the event the campaigns optimise for. Cost only fills when the ad network's cost data is connected in AppsFlyer. <span id="c-af-cur"></span></div><div id="c-af-sources"></div></div>
   <div class="grid two" style="margin-top:14px">
-    <div class="card"><h2>Came back later (event-based)</h2><div class="sub">Share of installs that fired the “active on day N” events. These events only fire when the app is opened, so people who never come back are invisible: read these as a lower bound, not as true retention.</div><div id="c-af-retention"></div></div>
+    <div class="card"><h2>Came back later (event-based)</h2><div class="sub">Share of people who reached the end of onboarding and later fired the “active on day N” events. These events only fire when the app is opened, so people who never come back are invisible: read these as a lower bound, not as true retention.</div><div id="c-af-retention"></div></div>
     <div class="card"><h2>SKAdNetwork (Apple's privacy-safe installs)</h2><div class="sub">Installs Apple reports without a device id, mostly for people who declined tracking. They overlap with the AppsFlyer installs above (the same person can be in both), so never add the two together.</div><div id="c-af-skan"></div></div>
   </div>
   </div>
@@ -943,13 +943,13 @@ function renderAfChannels(A, S) {
   const cpu = (k) => (r) => !hasCost ? "–" : !r.total ? (isOrganic(r) ? "–" : perUnit(r.cost, r[k])) : !paidRows.length ? "–" : h("span", { title: "Paid sources with a known cost only; organic is left out" }, perUnit(paidSum("cost"), paidSum(k)), paidSum(k) >= MIN_RESULTS ? h("span", { class: "cellsub" }, "paid only") : null);
   host.append(groupedTable([
     { label: "Media source", cols: [{ label: "Source", f: (r) => b(r, r.source) }] },
-    { label: "Results (AppsFlyer)", cols: [{ label: "Installs", n: 1, f: (r) => b(r, fmtInt(r.installs)) }, { label: "First locks", n: 1, f: res("sg_first_block_created") },
+    { label: "Results (AppsFlyer)", cols: [{ label: "Onboarded", n: 1, f: (r) => b(r, fmtInt(r.installs)) }, { label: "First locks", n: 1, f: res("sg_first_block_created") },
       { label: "Trials", n: 1, f: res("af_start_trial") }, { label: "Subscriptions", n: 1, f: res("af_subscribe") }] },
-    { label: `Cost (${afCur(A)}, from AppsFlyer)`, cols: [{ label: "Cost", n: 1, f: (r) => b(r, hasCost && r.cost != null ? fmtUsd(r.cost) : "–") }, { label: "Per install", n: 1, f: cpu("installs") },
+    { label: `Cost (${afCur(A)}, from AppsFlyer)`, cols: [{ label: "Cost", n: 1, f: (r) => b(r, hasCost && r.cost != null ? fmtUsd(r.cost) : "–") }, { label: "Per onboarded", n: 1, f: cpu("installs") },
       { label: "Per first lock", n: 1, f: cpu("sg_first_block_created") }, { label: "Per trial", n: 1, f: cpu("af_start_trial") }] },
   ], rows, ""));
   host.querySelector("tr:last-child").classList.add("total");
-  host.append(h("div", { class: "note" }, "Percent is the share of that source's installs, shown from a base of 10, else “3 of 8”. Cost is “–” until the ad network's cost is connected in AppsFlyer; for Meta the figures on the Meta tab are the exact ones. Cost per result in the Total row leaves organic installs out. Events are counted by install day." + (A.excluded_note ? " " + A.excluded_note : "")));
+  host.append(h("div", { class: "note" }, "Onboarded = reached the end of onboarding (AppsFlyer's “install”). Percent is the share of those people, shown from a base of 10, else “3 of 8”. Cost is “–” until the ad network's cost is connected in AppsFlyer; for Meta the figures on the Meta tab are the exact ones. Cost per result in the Total row leaves organic people out. Events are counted by the day someone was first seen." + (A.excluded_note ? " " + A.excluded_note : "")));
 }
 const fmtUsd = (v) => v == null ? "–" : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
 const fmtPct = (r) => !r || r.num == null ? "–" : over(r) ? overText(r) : r.pct != null ? r.pct + "%" : (r.den ? `${fmtInt(r.num)} of ${fmtInt(r.den)}` : "–");
@@ -994,7 +994,7 @@ function afDays(S) {
 /** The same rule for the AppsFlyer series next to an ad network's spend. */
 const withAfGaps = (rows) => { const c = coverOf("appsflyer"); return !c ? rows : rows.map((r) => (r.d >= c[0] && (!c[1] || r.d <= c[1]) ? r : Object.assign({}, r, { af_installs: null }))); };
 function renderAppsFlyer() {
-  const A = DATA.appsflyer || {}; const S = (A.periods || {})[PERIOD];
+  const A = DATA.appsflyer || {}; const S = (A.periods || {})[PERIOD]; const P0 = DATA.summaries[PERIOD] || {};
   $("#c-af-cur").textContent = `Money in ${afCur(A)}, AppsFlyer's report currency.`;
   renderAfAttribution(A);
   const hosts = ["#c-af-installs", "#c-af-funnel", "#c-af-sources", "#c-af-retention"].map((x) => $(x));
@@ -1002,34 +1002,35 @@ function renderAppsFlyer() {
   renderAfChannels(A, S);
   if (!S || !S.has_data) { hosts.forEach((x) => x.append(afEmpty(A))); }
   else {
-    columnChart(hosts[0], afDays(S), ser("organic", "paid"), { label: "Installs per day, organic vs from ads", empty: "No installs." });
+    columnChart(hosts[0], afDays(S), ser("organic", "paid"), { label: "Reached end of onboarding per day, organic vs from ads", empty: "Nobody in this period." });
     const t = S.total;
     hosts[0].append(h("div", { class: "small muted" }, `Organic ${fmtInt(S.organic.installs)} · from ads and links ${fmtInt(S.non_organic.installs)} · impressions ${S.total.impressions == null ? "–" : fmtInt(S.total.impressions)} · clicks ${S.total.clicks == null ? "–" : fmtInt(S.total.clicks)}`));
     if (!S.has_events) hosts[1].append(h("div", { class: "empty", style: "margin-bottom:8px" }, "The report has no in-app event columns yet: no event has been sent. They appear once users of 1.6.1 finish onboarding."));
-    const max = Math.max(1, ...S.funnel.map((x) => x.n || 0)); const cols = FUNNEL_COLORS;
+    const dl = downloadsFor(S.start || P0.start, S.end || P0.end); const max = Math.max(1, dl || 0, ...S.funnel.map((x) => x.n || 0)); const cols = FUNNEL_COLORS;
     const draw = (steps) => { const f = h("div", { class: "funnel" }); steps.forEach((st, i) => {
-      f.append(h("div", { class: "step" }, h("div", { class: "hbar", style: "grid-template-columns: 1fr 70px" }, h("span", {}, st.step), h("span", { style: "text-align:right;font-variant-numeric:tabular-nums" }, st.n == null ? "–" : fmtInt(st.n)))),
+      f.append(h("div", { class: "step" }, h("div", { class: "hbar", style: "grid-template-columns: 1fr 70px" }, h("span", {}, stepName(st.step)), h("span", { style: "text-align:right;font-variant-numeric:tabular-nums" }, st.n == null ? "–" : fmtInt(st.n)))),
         h("div", { class: "bar" + (st.n == null ? " none" : ""), style: `width:${((st.n || 0) / max) * 100}%;background:${cols[i % cols.length]}` }));
-      if (i) f.append(h("div", { class: "conv" }, st.n == null ? (st.days ? `Not yet possible: installs are younger than ${st.days} day${st.days > 1 ? "s" : ""}` : "–")
+      if (st.step === "Installs" && steps[i - 1]) f.append(h("div", { class: "conv" }, dl == null || !dl ? "–" : st.n > dl ? "more than downloads: people who updated the app are counted too" : fmtPct({ num: st.n, den: dl, pct: dl >= 10 ? Math.round(1000 * st.n / dl) / 10 : null }) + " of downloads"));
+      else if (i) f.append(h("div", { class: "conv" }, st.n == null ? (st.days ? `Not yet possible: everyone joined less than ${st.days} day${st.days > 1 ? "s" : ""} ago` : "–")
         : joinSub(over(st.of_previous) ? `${fmtInt(st.n)} against ${fmtInt(st.of_previous.den)} in “${st.base}”: each step is counted on its own, so it can be more` : st.of_previous && st.of_previous.den && st.base !== "Installs" ? `${fmtPct(st.of_previous)} of ${st.base.toLowerCase()}` : "",
-          `${fmtPct(st.of_installs)} of installs`, st.young === "partial" ? "still growing" : "")));
+          `${fmtPct(st.of_installs)} of those who reached the end of onboarding`, st.young === "partial" ? "still growing" : "")));
     }); return f; };
-    hosts[1].append(capped(S.funnel, funnelCap(), draw), h("div", { class: "small muted", style: "margin-top:8px" }, "Percent only from 10 in the base step. Active day N is a share of all installs, so the youngest are still growing into it. “Came back later” below counts only installs old enough for the day and can show a different percentage."));
+    hosts[1].append(capped([{ step: "First-time downloads (App Store)", n: dl }].concat(S.funnel), funnelCap(), draw), h("div", { class: "small muted", style: "margin-top:8px" }, REACHED_CAP + " Apple and AppsFlyer cut days differently, so short periods can be off by a few. Percent only from 10 in the base step. Active day N is a share of everyone who reached the end of onboarding, so the youngest are still growing into it. “Came back later” below counts only people old enough for the day and can show a different percentage."));
     const cost = S.has_cost && t.cost != null;
     const col = [{ label: "Source", f: (r) => r.source }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Clicks", n: 1, f: (r) => fmtInt(r.clicks) },
-      { label: "Installs", n: 1, f: (r) => fmtInt(r.installs) }, { label: `Cost (${afCur(A)})`, n: 1, f: (r) => cost ? fmtUsd(r.cost) : "–" },
+      { label: "Onboarded", n: 1, f: (r) => fmtInt(r.installs) }, { label: `Cost (${afCur(A)})`, n: 1, f: (r) => cost ? fmtUsd(r.cost) : "–" },
       { label: "Onboarding", n: 1, f: (r) => fmtInt(r.sg_onboarding_complete) }, { label: "Permission", n: 1, f: (r) => fmtInt(r.sg_permission_granted) }, { label: "First lock", n: 1, f: (r) => fmtInt(r.sg_first_block_created) },
       { label: "Cost / first lock", n: 1, f: (r) => cost && r.cost && !isOrganic(r) ? costCell(r.cost_per_first_lock, r.sg_first_block_created, fmtUsd) : "–" },
       { label: "Trials", n: 1, f: (r) => fmtInt(r.af_start_trial) }, { label: "Subscriptions", n: 1, f: (r) => fmtInt(r.af_subscribe) }, { label: "Purchases", n: 1, f: (r) => fmtInt(r.af_purchase) }, { label: `Revenue (${afCur(A)})`, n: 1, f: (r) => fmtUsd(r.revenue) }];
     const ccol = [{ label: "Campaign", f: (r) => h("div", { class: "namecell" }, h("span", {}, r.campaign_label || r.campaign || "–"), h("div", { class: "meta-line" }, r.source)) }, ...col.slice(1)];
     if (!S.has_cost) hosts[2].append(h("div", { class: "small muted", style: "margin-bottom:6px" }, "The report has no cost column: connect cost data of the ad networks in AppsFlyer (Integrated partners › each network › Cost), then Cost and Cost / first lock fill by themselves."));
     hosts[2].append(h("h2", { style: "font-size:13px;margin-top:4px" }, "Media sources"), table(col, S.sources, ""));
-    hosts[2].append(h("h2", { style: "font-size:13px;margin-top:12px" }, "Campaigns from ads and links (organic left out)"), table(ccol, S.campaigns, "No campaign installs in this period."));
+    hosts[2].append(h("h2", { style: "font-size:13px;margin-top:12px" }, "Campaigns from ads and links (organic left out)"), table(ccol, S.campaigns, "No campaign results in this period."));
     hosts[2].append(h("div", { class: "small muted", style: "margin-top:6px" }, "Events are counted by install day. Revenue is what the app reported to AppsFlyer, not Apple's proceeds: use the Sales numbers on the App Store tab for money."));
     const cell = (c) => c.young === "none" ? h("span", { title: "Not yet possible: no install is old enough for this day" }, "–", h("span", { class: "cellsub wrap" }, "not yet possible"))
       : h("span", { title: c.young === "partial" ? "Only installs old enough for this day are counted" : "" }, fmtPct(c.of_installs), c.of_installs && c.of_installs.pct != null && !over(c.of_installs) ? h("span", { class: "cellsub" }, `${fmtInt(c.n)} of ${fmtInt(c.of_installs.den)}`) : null);
     const rcols = [{ label: "Source", f: (r) => r.source }, ...((S.retention[0] || {}).cells || []).map((c, i) => ({ label: c.label, n: 1, f: (r) => cell(r.cells[i]) }))];
-    hosts[3].append(table(rcols, S.retention, ""), h("div", { class: "small muted", style: "margin-top:6px" }, "Only installs old enough for the day are counted (number underneath). Percent only from 10 installs."));
+    hosts[3].append(table(rcols, S.retention, ""), h("div", { class: "small muted", style: "margin-top:6px" }, "Only people old enough for the day are counted (number underneath). Percent only from 10 people."));
   }
   const host = $("#c-af-skan"); host.replaceChildren();
   const K = (A.skan || {}); const rows = ((K.periods || {})[PERIOD] || []).filter((r) => !isOrganic(r)); const kc = K.currency ? ` (${K.currency})` : "";
@@ -1045,14 +1046,24 @@ function renderAppsFlyer() {
 /** Installs per day (AppsFlyer): from ads stacked on the organic baseline. Campaign runs are bars under the time axis, releases are the numbered markers. */
 function installsStoryCard(parent, top) {
   const A = DATA.appsflyer || {}; const S = (A.periods || {})[PERIOD]; const M = (DATA.meta_ads || {}); const MS = (M.periods || {})[PERIOD];
-  const card = h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, "Installs per day: from ads on top of organic"),
-    h("div", { class: "sub" }, "AppsFlyer installs per day. The bars under the time axis are the days each Meta campaign ran; numbered markers are releases and other events from events.json (and the live app version)."));
+  const card = h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, "Reached end of onboarding per day: from ads on top of organic"),
+    h("div", { class: "sub" }, "AppsFlyer installs, which count people near the end of onboarding, not downloads. The bars under the time axis are the days each Meta campaign ran; numbered markers are releases and other events from events.json (and the live app version)."));
   const host = h("div", {}); card.append(host); card.style.marginTop = top; parent.append(card);   // in the page first: the chart measures its width
   if (!S || !S.has_data) { host.append(afEmpty(A)); return; }
   const rows = afDays(S); const inView = new Set(((MS && MS.funnels) || []).map((f) => f.id));
   const bands = campaignRuns().filter((c) => inView.has(c.id));
-  columnChart(host, rows, ser("organic", "paid"), { label: "Installs per day, from ads on top of organic", height: 190, bands, empty: "No installs in this period.",
+  columnChart(host, rows, ser("organic", "paid"), { label: "Reached end of onboarding per day, from ads on top of organic", height: 190, bands, empty: "No installs in this period.",
     note: A.excluded_note || "" });
+}
+/** AppsFlyer's "install": the app starts AppsFlyer only after the tracking question, late in onboarding. The page says so; the data keys keep "installs". */
+const REACHED = "Reached end of onboarding";
+const REACHED_CAP = "What AppsFlyer calls an install: the app starts AppsFlyer only after the tracking question, near the end of onboarding. People who never open the app or leave earlier are missing; people who had the app before and updated can be included.";
+const stepName = (x) => x === "Installs" ? REACHED : x;
+/** App Store first-time downloads on the days AppsFlyer covers in [start, end]; null when Apple has not reported one of them. */
+function downloadsFor(start, end) {
+  const c = coverOf("appsflyer"); const a = c && c[0] > start ? c[0] : start, b = c && c[1] && c[1] < end ? c[1] : end;
+  const rows = ((DATA && DATA.daily) || []).filter((x) => x.d >= a && x.d <= b);
+  return rows.length && rows.every((x) => x.first != null) ? rows.reduce((s, x) => s + x.first, 0) : null;
 }
 const FUNNEL_COLORS = ["var(--f1)", "var(--f2)", "var(--f3)", "var(--f4)", "var(--f3)", "var(--f3)", "var(--f3)", "var(--f2)", "var(--f1)"];
 const funnelCap = () => window.matchMedia("(max-width: 620px)").matches ? 4 : 0;   // phone: the first steps, the rest behind "Show all"
@@ -1064,7 +1075,7 @@ function funnelBlock(title, pillText, sub, steps) {
   let cut = steps.length; while (cut > 0 && steps[cut - 1].n == null) cut--;
   const tail = steps.length - cut >= 3 ? steps.slice(cut) : []; const shown = tail.length ? steps.slice(0, cut) : steps;
   return head(h("div", { class: "scopesub" }, sub), capped(shown, funnelCap(), (list) => funnelBars(list, steps)),
-    tail.length ? h("div", { class: "conv", style: "font-size:12.5px;color:var(--pencil);margin-top:6px" }, `${tail[0].label} to ${tail[tail.length - 1].label.toLowerCase()}: – (${why(tail)})`) : null);
+    tail.length ? h("div", { class: "conv", style: "font-size:12.5px;color:var(--pencil);margin-top:6px" }, `${stepName(tail[0].label)} to ${tail[tail.length - 1].label.toLowerCase()}: – (${why(tail)})`) : null);
 }
 function funnelBars(steps, all) {
   const known = all.filter((x) => x.n != null).map((x) => x.n);
@@ -1082,7 +1093,7 @@ function funnelBars(steps, all) {
       if (txt) f.append(h("div", { class: "conv" }, txt));
     }
     const w = st.n == null ? 0 : Math.max(0.8, 100 * Math.log10(st.n + 1) / lmax);
-    f.append(h("div", { class: "step", style: i ? "margin-top:4px" : "" }, h("div", { class: "hbar", style: "grid-template-columns: 1fr auto; margin:2px 0" }, h("span", {}, st.label),
+    f.append(h("div", { class: "step", style: i ? "margin-top:4px" : "" }, h("div", { class: "hbar", style: "grid-template-columns: 1fr auto; margin:2px 0" }, h("span", {}, stepName(st.label)),
       h("span", { class: "n", style: "text-align:right;font-variant-numeric:tabular-nums" }, st.n == null ? "–" : fmtInt(st.n)))),
       h("div", { class: "bar" + (st.n == null ? " none" : ""), style: `width:${w}%;background:${FUNNEL_COLORS[i % FUNNEL_COLORS.length]}` }));
   });
@@ -1097,7 +1108,7 @@ function renderFunnels(host, S) {
     const gap = Math.max(0, ...Object.values(f.gaps || {}));
     card.append(h("div", { class: "fcamp" }, h("div", { class: "fhead" }, h("b", {}, f.name), h("span", { class: "muted small" }, `${fmtDay(f.start)} to ${fmtDay(f.end)} · spend ${chf(f.spend)} · CPM ${chf(f.cpm)}`)),
       h("div", { class: "fgrid" },
-        funnelBlock("This campaign", "this campaign only", "Meta delivery, then every AppsFlyer step by install day: installs, onboarding, permission, first lock, active day 1/3/7, trial, paid.", f.campaign_steps),
+        funnelBlock("This campaign", "this campaign only", "Meta delivery, then every AppsFlyer step: reached end of onboarding (its “install”), onboarding, permission, first lock, active day 1/3/7, trial, paid.", f.campaign_steps),
         funnelBlock("Whole app, same dates", "app-wide, all sources", "Apple's numbers, not limited to this campaign." + (gap ? ` Apple has not reported ${gap} of these days yet; they are left out, not counted as zero.` : ""), f.app_steps))));
   }
   card.append(h("div", { class: "note" }, `A percentage needs at least ${MIN_RESULTS} in the step before; otherwise the count is shown with “too few to judge”. “–” means the number is missing (reason in brackets), not zero.`));
@@ -1195,11 +1206,11 @@ function renderMetaAds(sub) {
     tile("Link clicks", T.link_clicks == null ? null : fmtInt(T.link_clicks), { cap: "Meta: clicks on the link in the ad (inline link clicks).", why: "No spend yet." }),
     tile("Link CTR", T.link_ctr && T.link_ctr.den ? fmtPct(T.link_ctr) : null, { cap: "Meta: link clicks ÷ impressions" + (T.ctr && T.ctr.den ? ` (all clicks incl. profile, likes, video: ${fmtPct(T.ctr)})` : "") + ". Percent only from 10 impressions.", why: "No impressions yet." }),
     tile("CPM", T.cpm == null ? null : fmtChf(T.cpm), { cap: "Meta: spend per 1,000 impressions.", why: "No impressions yet." }),
-    tile("Installs (AppsFlyer)", A.installs == null ? null : fmtInt(A.installs), { cap: "AppsFlyer: installs of media source “Facebook Ads”. Result numbers come from AppsFlyer, not from Meta.", why: "AppsFlyer has no Facebook Ads installs in this period." }),
+    tile(REACHED + " (AppsFlyer)", A.installs == null ? null : fmtInt(A.installs), { cap: "AppsFlyer's installs of media source “Facebook Ads”: people near the end of onboarding, not downloads. Result numbers come from AppsFlyer, not from Meta.", why: "AppsFlyer has no Facebook Ads installs in this period." }),
     tile("CHF per first lock (AppsFlyer)", A.cost_per_first_lock == null || tooFew(A.first_lock) ? null : fmtChf(A.cost_per_first_lock), { sub: A.first_lock != null ? `${fmtInt(A.first_lock)} first locks` : null, cap: "Meta spend ÷ AppsFlyer sg_first_block_created. Shown from " + MIN_RESULTS + " first locks.", why: tooFew(A.first_lock) && T.spend ? fewText(A.first_lock) + "." : "Needs spend and at least one first lock." }),
     tile("CHF per trial (AppsFlyer)", A.cost_per_trial == null || tooFew(A.trial) ? null : fmtChf(A.cost_per_trial), { sub: A.trial != null ? `${fmtInt(A.trial)} trials` : null, cap: "Meta spend ÷ AppsFlyer af_start_trial. Shown from " + MIN_RESULTS + " trials.", why: tooFew(A.trial) && T.spend ? fewText(A.trial) + "." : "Needs spend and at least one trial." }),
   );
-  const tzNote = () => h("div", { class: "note" }, "Time zones: Meta counts days in Europe/Zurich, AppsFlyer in UTC, so a day's spend and installs can be shifted by a few hours. “Reported by Meta” installs are Meta's own count and can double with AppsFlyer; the decision of 27.11. is that results (installs, first locks, trials) come from AppsFlyer. Percent only from a base of 10, else “3 of 8”; CHF per result shows “–” when spend or the result count is 0. Recent days are revised by Meta: every Refresh re-pulls the newest 7 days."
+  const tzNote = () => h("div", { class: "note" }, "Time zones: Meta counts days in Europe/Zurich, AppsFlyer in UTC, so a day's spend and installs can be shifted by a few hours. “Reported by Meta” installs are Meta's own count and can double with AppsFlyer; the decision of 27.11. is that results (people onboarded, first locks, trials) come from AppsFlyer. Percent only from a base of 10, else “3 of 8”; CHF per result shows “–” when spend or the result count is 0. Recent days are revised by Meta: every Refresh re-pulls the newest 28 days."
     + (M.af_fetched_at ? "" : " AppsFlyer has not been pulled yet, so the results columns are empty."));
   const card = (title, sub, ...kids) => h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, title), h("div", { class: "sub" }, sub), ...kids);
   const mcols = [{ label: "Spend", n: 1, f: (r) => chf(r.spend) }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Link clicks", n: 1, f: (r) => fmtInt(r.link_clicks) },
@@ -1215,7 +1226,7 @@ function renderMetaAds(sub) {
   if (sub === "audience") return renderBreakdowns(host, S, M);
   host.append(kpis);
   const rows = S.daily || [];
-  const chartCard = h("div", { class: "card" }, h("h2", {}, "Daily spend vs installs"), h("div", { class: "sub" }, "Spend from Meta (Zurich days), installs from AppsFlyer (UTC days, media source Facebook Ads). Same days, two scales: two charts on one time line rather than one chart with two axes."));
+  const chartCard = h("div", { class: "card" }, h("h2", {}, "Daily spend vs people onboarded"), h("div", { class: "sub" }, "Spend from Meta (Zurich days), people who reached the end of onboarding from AppsFlyer (UTC days, media source Facebook Ads). Same days, two scales: two charts on one time line rather than one chart with two axes."));
   const c1 = h("div", {}), c2 = h("div", {});
   const subH = (k, src) => h("div", { class: "subchart-h" }, h("i", { style: `background:${SERIES[k].color}` }), SERIES[k].label, h("span", {}, src));
   chartCard.append(subH("spend", "Meta, CHF"), c1, subH("af_installs", "AppsFlyer, media source Facebook Ads"), c2); host.append(chartCard);
@@ -1228,8 +1239,8 @@ function renderMetaAds(sub) {
     groupedTable([
       { label: "Campaign (Meta)", cols: [{ label: "Name", f: (r) => h("div", { class: "namecell", title: "Objective: " + (r.objective || "–") }, h("span", {}, r.name), h("div", { class: "meta-line" }, statusPill(r), " ", budgetText(r))) }] },
       { label: "Delivery (reported by Meta)", cols: mcols.concat([{ label: "Meta installs", n: 1, f: (r) => fmtInt(r.installs_meta) }]) },
-      { label: "Results (from AppsFlyer)", cols: [{ label: "Installs", n: 1, f: (r) => r.af_match === "matched" ? fmtInt(r.af.installs) : afNote(r) || "–" }, { label: "First lock", n: 1, f: (r) => fmtInt(r.af.first_lock) },
-        { label: "Trials", n: 1, f: (r) => fmtInt(r.af.trial) }, { label: "CHF / install", n: 1, f: (r) => costCell(r.af.cost_per_install, r.af.installs) },
+      { label: "Results (from AppsFlyer)", cols: [{ label: "Onboarded", n: 1, f: (r) => r.af_match === "matched" ? fmtInt(r.af.installs) : afNote(r) || "–" }, { label: "First lock", n: 1, f: (r) => fmtInt(r.af.first_lock) },
+        { label: "Trials", n: 1, f: (r) => fmtInt(r.af.trial) }, { label: "CHF / onboarded", n: 1, f: (r) => costCell(r.af.cost_per_install, r.af.installs) },
         { label: "CHF / first lock", n: 1, f: (r) => costCell(r.af.cost_per_first_lock, r.af.first_lock) }, { label: "CHF / trial", n: 1, f: (r) => costCell(r.af.cost_per_trial, r.af.trial) }] },
     ], S.campaigns || [], campEmpty),
     (S.af_unmatched || []).length ? h("div", { class: "note" }, "AppsFlyer campaigns from Facebook Ads without a Meta campaign of the same name: " + S.af_unmatched.join(", ") + ". They are counted in the top row, not in a campaign row.") : null));
@@ -1442,8 +1453,8 @@ function roundCard(r, assets) {
     ["Dates", r.start ? fmtDayY(r.start) + " – " + (r.end ? fmtDayY(r.end) : "open") : null], ["Result", r.result], ["Plan", r.doc ? h("code", {}, r.doc) : null]].filter((f) => f[1]);
   const kpis = camp ? h("div", { class: "grid kpis", style: "margin-top:12px" },
     tile("Spend (Meta)", chf(camp.spend), { cap: PERIOD_LABEL[PERIOD] + ", Zurich days." }),
-    tile("Installs (AppsFlyer)", camp.af_match === "matched" ? fmtInt(camp.af.installs) : null, { cap: "Matched by campaign name.", why: "No AppsFlyer installs for this campaign yet." }),
-    tile("CHF / install", camp.af && camp.af.cost_per_install != null && !tooFew(camp.af.installs) ? chf(camp.af.cost_per_install) : null, { cap: "Meta spend ÷ AppsFlyer installs. Shown from " + MIN_RESULTS + " installs.", why: camp.af && tooFew(camp.af.installs) ? fewText(camp.af.installs) + "." : "Needs spend and installs." }),
+    tile(REACHED + " (AppsFlyer)", camp.af_match === "matched" ? fmtInt(camp.af.installs) : null, { cap: "Matched by campaign name.", why: "No AppsFlyer installs for this campaign yet." }),
+    tile("CHF / onboarded", camp.af && camp.af.cost_per_install != null && !tooFew(camp.af.installs) ? chf(camp.af.cost_per_install) : null, { cap: "Meta spend ÷ people who reached the end of onboarding (AppsFlyer). Shown from " + MIN_RESULTS + ".", why: camp.af && tooFew(camp.af.installs) ? fewText(camp.af.installs) + "." : "Needs spend and installs." }),
     tile("CHF / first lock", camp.af && camp.af.cost_per_first_lock != null && !tooFew(camp.af.first_lock) ? chf(camp.af.cost_per_first_lock) : null, { cap: "Meta spend ÷ sg_first_block_created. Shown from " + MIN_RESULTS + " first locks.", why: camp.af && tooFew(camp.af.first_lock) ? fewText(camp.af.first_lock) + "." : "Needs spend and a first lock." })) : null;
   return h("div", { class: "card", style: "margin-top:14px" },
     h("div", { class: "round-head" }, h("h2", {}, r.name || r.id), stPill(r.status, ROUND_STATUS)),
@@ -1529,13 +1540,13 @@ function renderAppleAds() {
     tile("Taps", T.taps == null ? null : fmtInt(T.taps), { cap: "Apple: taps on the ads.", why: "No spend yet." }),
     tile("TTR", T.ttr && T.ttr.den ? fmtPct(T.ttr) : null, { cap: "Apple: taps ÷ impressions. Percent only from 10 impressions.", why: "No impressions yet." }),
     tile("Installs (Apple)", T.installs_apple == null ? null : fmtInt(T.installs_apple), { cap: "Apple's own install count; AppsFlyer is the decision basis.", why: "Apple reported no installs." }),
-    tile("Installs (AppsFlyer)", A.installs == null ? null : fmtInt(A.installs), { cap: "AppsFlyer: installs of media source “Apple Search Ads”.", why: "AppsFlyer has no Apple Search Ads installs in this period." }),
+    tile(REACHED + " (AppsFlyer)", A.installs == null ? null : fmtInt(A.installs), { cap: "AppsFlyer's installs of media source “Apple Search Ads”: people near the end of onboarding, not downloads.", why: "AppsFlyer has no Apple Search Ads installs in this period." }),
     tile("CHF per first lock (AppsFlyer)", A.cost_per_first_lock == null || tooFew(A.first_lock) ? null : fmtChf(A.cost_per_first_lock), { sub: A.first_lock != null ? `${fmtInt(A.first_lock)} first locks` : null, cap: "Apple spend ÷ AppsFlyer sg_first_block_created. Shown from " + MIN_RESULTS + " first locks.", why: tooFew(A.first_lock) && T.spend ? fewText(A.first_lock) + "." : "Needs spend and at least one first lock." }),
   ));
   const camp = (r) => r.af_match === "ambiguous" ? h("span", { class: "pill", title: "Two campaigns share this name" }, "name used twice") : "–";
   host.append(h("div", { class: "card", style: "margin-top:14px" }, h("h2", {}, "Campaigns"), h("div", { class: "sub" }, "Apple's numbers on the left; results from AppsFlyer on the right, matched by campaign name (media source Apple Search Ads)."),
     table([{ label: "Campaign", f: (r) => r.name }, { label: "Spend", n: 1, f: (r) => fmtChf(r.spend) }, { label: "Impressions", n: 1, f: (r) => fmtInt(r.impressions) }, { label: "Taps", n: 1, f: (r) => fmtInt(r.taps) },
-      { label: "Installs (Apple)", n: 1, f: (r) => fmtInt(r.installs_apple) }, { label: "Installs (AppsFlyer)", n: 1, f: (r) => r.af_match === "matched" ? fmtInt(r.af.installs) : camp(r) }, { label: "First lock", n: 1, f: (r) => fmtInt(r.af.first_lock) },
+      { label: "Installs (Apple)", n: 1, f: (r) => fmtInt(r.installs_apple) }, { label: "Onboarded (AppsFlyer)", n: 1, f: (r) => r.af_match === "matched" ? fmtInt(r.af.installs) : camp(r) }, { label: "First lock", n: 1, f: (r) => fmtInt(r.af.first_lock) },
       { label: "CHF / first lock", n: 1, f: (r) => costCell(r.af.cost_per_first_lock, r.af.first_lock) }], S.campaigns || [], "No Apple Ads campaigns with data in this period.")));
   const fc = (S.campaigns || []).filter((r) => r.funnel);
   if (fc.length) {
@@ -1546,7 +1557,7 @@ function renderAppleAds() {
   }
   const unm = (S.af_unmatched || []).length ? " AppsFlyer campaigns from Apple Search Ads without an Apple campaign of the same name: " + S.af_unmatched.join(", ") + "." : "";
   const mr = (M.missing_rates || []).length ? " Spend in " + M.missing_rates.join(", ") + " is left out: no rate in rates.json." : "";
-  host.append(h("div", { class: "note" }, "Days follow the ad account's time zone, AppsFlyer counts in UTC. Recent days are revised by Apple: every Refresh re-pulls the newest 7 days." + unm + mr));
+  host.append(h("div", { class: "note" }, "Days follow the ad account's time zone, AppsFlyer counts in UTC. Recent days are revised by Apple: every pull takes the newest 30 days again." + unm + mr));
 }
 function goTab(id) { return (ev) => { ev.preventDefault(); selectTab(id); }; }
 function linkTile(tabId, tabName, label, value, opts) {
@@ -1561,6 +1572,7 @@ function renderOverview() {
   const A = DATA.appsflyer || {}; const S = (A.periods || {})[PERIOD]; const afOk = !!(S && S.has_data);
   const afWhy = A.connected ? "AppsFlyer has no installs in this period yet." : "AppsFlyer is not connected (see Data sources).";
   const afSince = afOk ? coverText("appsflyer", S.start || P.start, S.end || P.end) : null;
+  const dls = afOk ? downloadsFor(S.start || P.start, S.end || P.end) : null;
   const chans = TABS.filter((t) => t.channel).map((t) => t.channel()).filter(Boolean);
   // Cost per first lock: spend and first locks of the same channels over the same days. A channel AppsFlyer has no installs for counts as 0 first locks.
   const locksOf = (ch) => ch.first_lock != null ? ch.first_lock : afOk && ch.spend != null ? 0 : null;
@@ -1575,7 +1587,7 @@ function renderOverview() {
     linkTile("appstore", "App Store", "First-time downloads", sOk ? fmtInt(c.first) : null, { delta: sOk && change("first"), sub: sSince, why: missingText("sales"), cap: "People who got the app for the first time." }),
     linkTile("appstore", "App Store", "Proceeds (approx.)", sOk ? fmtChf(c.proceeds) : null, { delta: sOk && change("proceeds", { money: true }), sub: sSince, why: missingText("sales"), cap: "After Apple's commission and taxes, CHF at fixed rates." }),
     linkTile("appstore", "App Store", "Active paid subscribers", subsKnown && c.paid_subs != null ? fmtInt(c.paid_subs) : null, { sub: c.paid_subs_date ? "on " + fmtDayY(c.paid_subs_date) : null, why: sOk ? "No subscription snapshot in this period yet." : missingText("sales"), cap: "Monthly + yearly subscribers on the latest reported day." }),
-    linkTile("appsflyer", "AppsFlyer", "Installs", afOk ? fmtInt(S.total.installs) : null, { sub: afOk ? joinSub(`${countOf(S.non_organic.installs, S.total.installs)} from ads`, afSince) : null, why: afWhy, cap: "Each install counted once by AppsFlyer, organic and from ads." }),
+    linkTile("appsflyer", "AppsFlyer", REACHED, afOk ? fmtInt(S.total.installs) : null, { sub: afOk ? joinSub(dls != null ? `of ${fmtInt(dls)} downloads` : "", `${countOf(S.non_organic.installs, S.total.installs)} from ads`, afSince) : null, why: afWhy, cap: "AppsFlyer's installs, organic and from ads: counted after the tracking question, not at download." }),
     linkTile("appsflyer", "AppsFlyer", "First locks", afOk ? fmtInt(S.total.sg_first_block_created) : null, { sub: afOk ? joinSub(`${fmtInt(S.non_organic.sg_first_block_created)} from ads`, afSince) : null, why: afWhy, cap: "Devices that created their first lock (sg_first_block_created), by install day." }),
     linkTile("appsflyer", "AppsFlyer", "Trials", afOk ? fmtInt(S.total.af_start_trial) : null, { sub: afOk ? joinSub(`${fmtInt(S.non_organic.af_start_trial)} from ads`, afSince) : null, why: afWhy, cap: "Trials started (af_start_trial), by install day." }),
     linkTile("meta", "all channels" + (DEMO ? " (demo)" : ""), "Ad spend", spend > 0 ? fmtChf(spend) : null, { naText: chans.length ? "no spend yet" : "–", why: chans.length ? "No spend in this period yet." : "No ad channel is connected.",
@@ -1589,21 +1601,21 @@ function renderOverview() {
   const two = h("div", { class: "grid two" }); host.append(two);
   const d1 = h("div", {}), d2 = h("div", {});
   two.append(h("div", { class: "card" }, h("h2", {}, "Downloads per day"), h("div", { class: "sub" }, "First-time downloads and redownloads, from the Apple Sales report."), d1),
-    h("div", { class: "card" }, h("h2", {}, metaCh && metaCh.spend > 0 ? "Meta spend per day" : "Installs per day"), h("div", { class: "sub" }, metaCh && metaCh.spend > 0 ? "CHF, Zurich days" + (DEMO ? " (demo data)" : "") + "." : "Organic vs from ads, from AppsFlyer."), d2));
+    h("div", { class: "card" }, h("h2", {}, metaCh && metaCh.spend > 0 ? "Meta spend per day" : "Reached end of onboarding per day"), h("div", { class: "sub" }, metaCh && metaCh.spend > 0 ? "CHF, Zurich days" + (DEMO ? " (demo data)" : "") + "." : "Organic vs from ads, from AppsFlyer."), d2));
   columnChart(d1, periodRows(), ser("first", "redownload"), { label: "Downloads per day", height: 170, empty: missingText("sales") });
   if (metaCh && metaCh.spend > 0) columnChart(d2, metaCh.daily, ser("spend"), { label: "Meta spend per day", money: true, height: 170, eventLegend: false, empty: "No spend data in this period." });
-  else if (afOk) columnChart(d2, afDays(S), ser("organic", "paid"), { label: "Installs per day, organic vs from ads", height: 170, empty: "No installs." });
+  else if (afOk) columnChart(d2, afDays(S), ser("organic", "paid"), { label: "Reached end of onboarding per day, organic vs from ads", height: 170, empty: "Nobody in this period." });
   else d2.append(h("div", { class: "empty" }, "No ad spend and no AppsFlyer installs in this period yet."));
 
   installsStoryCard(host, "16px");
 
   host.append(h("div", { class: "section-title" }, "Channels"));
-  const card = h("div", { class: "card" }, h("h2", {}, "Ad channels"), h("div", { class: "sub" }, "Spend from the ad network, results from AppsFlyer (each install counted once)." + (DEMO ? " Meta row is demo data." : "")));
+  const card = h("div", { class: "card" }, h("h2", {}, "Ad channels"), h("div", { class: "sub" }, "Spend from the ad network, results from AppsFlyer (each person counted once, near the end of onboarding)." + (DEMO ? " Meta row is demo data." : "")));
   const link = (ch) => h("a", { href: "#" + ch.tab, onclick: goTab(ch.tab) }, ch.label + " →");
   card.append(table([
     { label: "Channel", f: (ch) => ch.total ? "Total" : h("span", {}, link(ch), ch.demo ? h("span", { class: "pill", style: "margin-left:6px" }, "demo") : null) },
     { label: "Spend", n: 1, f: (ch) => ch.spend == null ? "–" : ch.spend > 0 ? fmtChf(ch.spend) : "no spend yet" },
-    { label: "AppsFlyer installs", n: 1, f: (ch) => ch.installs == null ? "–" : fmtInt(ch.installs) },
+    { label: "Onboarded", n: 1, f: (ch) => ch.installs == null ? "–" : fmtInt(ch.installs) },
     { label: "First locks", n: 1, f: (ch) => ch.first_lock == null ? "–" : fmtInt(ch.first_lock) },
     { label: "CHF per first lock", n: 1, f: (ch) => ch.spend > 0 ? costCell(ch.cpfl, ch.first_lock, fmtChf) : "–" },
   ], chans.length > 1 ? chans.concat([{ total: true, spend, installs: add(chans, (ch) => ch.installs), first_lock: add(chans, (ch) => ch.first_lock), cpfl: blended }]) : chans, "No ad channel connected yet. Meta and AppsFlyer are set up in the Data sources in the sidebar."));
@@ -1626,7 +1638,7 @@ const SERIES = {
   devices: { label: "Active devices", color: "var(--c-indigo)" },
   organic: { label: "Organic", color: "var(--c-plum)" },
   paid: { label: "From ads and links", color: "var(--c-teal)" },
-  af_installs: { label: "Installs (AppsFlyer)", color: "var(--c-teal)" },
+  af_installs: { label: "Reached end of onboarding (AppsFlyer)", color: "var(--c-teal)" },
   spend: { label: "Spend (Meta, CHF)", color: "var(--c-rose)" },
 };
 const ser = (...keys) => keys.map((k) => Object.assign({ key: k }, SERIES[k]));
@@ -1812,7 +1824,7 @@ function renderToday() {
   const net = (name, x, clicks) => parts.push(!x ? `${name}: not pulled yet` : `${name}: ` + [fmtChf(x.spend), n(clicks(x)[0], clicks(x)[1], clicks(x)[2]), n(x.installs, "install", "installs")].filter(Boolean).join(", "));
   if (TAB !== "asa" && (DATA.meta_ads || {}).connected) net("Meta", T.meta, (x) => [x.link_clicks, "link click", "link clicks"]);
   if (TAB !== "meta" && (DATA.apple_ads || {}).connected) net("Apple Ads", T.apple, (x) => [x.taps, "tap", "taps"]);
-  if (TAB === "overview" && (DATA.appsflyer || {}).connected) parts.push(!T.appsflyer ? "AppsFlyer: not pulled yet" : `AppsFlyer: ${n(T.appsflyer.installs, "install", "installs")}, ${fmtInt(T.appsflyer.paid)} from ads`);
+  if (TAB === "overview" && (DATA.appsflyer || {}).connected) parts.push(!T.appsflyer ? "AppsFlyer: not pulled yet" : `AppsFlyer: ${fmtInt(T.appsflyer.installs)} onboarded, ${fmtInt(T.appsflyer.paid)} from ads`);
   if (parts.length) box.append(h("b", {}, T.d === localDay(new Date()) ? "Today so far" : fmtDay(T.d) + ", part of the day"), " (not in the numbers below) · " + parts.join(" · "));
 }
 /** One chip per source. Older files have no `freshness`: the same facts are read from the sections. */
